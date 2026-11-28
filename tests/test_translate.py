@@ -40,3 +40,32 @@ def test_protect_terms_uppercase_heading_but_not_common_nouns():
 
     assert protect_terms("THE CLAUDE CODE GUIDE") == "THE <keep>CLAUDE CODE</keep> GUIDE"
     assert protect_terms("cut some slack, write a haiku") == "cut some slack, write a haiku"
+
+
+class _FakeUsageClient:
+    def __init__(self, usage_json):
+        import deepl
+
+        self._usage = deepl.Usage(usage_json)
+
+    def get_usage(self):
+        return self._usage
+
+
+def _translator_with_usage(usage_json):
+    from claude_dev_watch.translate import DeepLTranslator
+
+    translator = DeepLTranslator.__new__(DeepLTranslator)
+    translator._client = _FakeUsageClient(usage_json)
+    translator._glossary = None
+    return translator
+
+
+def test_remaining_characters_returns_limit_minus_count():
+    translator = _translator_with_usage({"character_count": 1200, "character_limit": 500000})
+    assert translator.remaining_characters() == 498800
+
+
+def test_remaining_characters_returns_none_without_character_usage():
+    translator = _translator_with_usage({})
+    assert translator.remaining_characters() is None
