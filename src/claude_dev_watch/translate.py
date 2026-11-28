@@ -52,7 +52,8 @@ class DeepLTranslator:
 
     def remaining_characters(self) -> int | None:
         usage = self._client.get_usage().character
-        if not usage.valid or usage.limit is None:
+        # deepl 2.x では、応答に文字数の情報がないとき character が None になる
+        if usage is None:
             return None
         return usage.limit - usage.count
 
