@@ -1,0 +1,713 @@
+{
+  "url": "https://claude.dev/blog/the-work-after-you-open-a-pr/",
+  "title": "A practical guide to shipping with Claude Code",
+  "title_ja": "Claude Code を使った発送の実践ガイド",
+  "published": "2026-11-24T12:00:00+00:00",
+  "author": "Addy Osmani",
+  "category": "Playbooks",
+  "summary": "After you open a pull request, hand the follow up to Claude Code using /ship. Here's how to dial in your preferences to stay in flow.",
+  "summary_ja": "プルリクエストを開いたら、/ship を使ってその後の処理を Claude Code に任せましょう。作業の流れを途切れさせないよう、設定を最適化する方法をご紹介します。",
+  "translated_at": "2026-11-28T04:05:24.655766+00:00",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "プルリクエストを開くと、通常はその後、やるべき作業がいくつかあります："
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "CIが失敗しました",
+          "children": []
+        },
+        {
+          "text": "レビューが返ってきて、6件のコメントが寄せられました",
+          "children": []
+        },
+        {
+          "text": "メインブランチとのマージでコンフリクトが発生する",
+          "children": []
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "どれも些細な作業ですが、そのひとつひとつが、集中して取り組んでいる仕事から気を散らしてしまいます。"
+    },
+    {
+      "type": "paragraph",
+      "text": "Claude Codeチームでは、通常、エージェントがこのフォローアップ作業を担当します。例えば、レビュー担当者が見つけた問題点を拾い上げ、著者が戻ってきた時点で、PRがすでに一度更新されているようにすることができます。"
+    },
+    {
+      "type": "paragraph",
+      "text": "私の経験上、この方法の方がコーディングの生産性が高く、楽しいものです。コンテキストスイッチを最小限に抑え、フロー状態を維持できるからです。"
+    },
+    {
+      "type": "paragraph",
+      "text": "Claude Codeチームがコードレビューに用いているプロセスについては<a href=\"https://claude.dev/blog/solving-code-review-at-anthropic/\">こちらで</a>、その基盤となる検証プロセスについては<a href=\"https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/\">こちら</a>で解説しました。<strong>この記事では</strong>、先日「<a href=\"https://claude.com/resources/articles/introducing-claude-ship\">Claude Ship」</a>のリリースに伴い追加された新機能を活用して、<strong>この作業を行うためのリポジトリをセットアップする方法について解説します</strong>。"
+    },
+    {
+      "type": "paragraph",
+      "text": "これは、GitHubで作業しているチームに所属し、管理者権限を持たない開発者やテクニカルリード向けです。 今すぐ、いくつかのコマンドを実行するだけで、ご自身で作業を開始できます。学んだ内容はリポジトリ内のファイルに保存しておけば、チームメンバーが確認できます。チームがプルリクエストに対してエージェントによる自動処理を希望する場合にのみ、管理者の介入が必要となります。"
+    },
+    {
+      "type": "paragraph",
+      "text": "あなたはこのプロセスの設計者であることに変わりはないため、何を構築するか、どのように構築するか、そしてマージの基準をどのように設定するかを決定するのはあなたです。"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "PR活動後のプロセス"
+    },
+    {
+      "type": "paragraph",
+      "text": "プルリクエストを開いた後は、課題を見つけ、それらに対処し、その変更をマージできるかどうかについて最終的な判断を下す必要があります。"
+    },
+    {
+      "type": "paragraph",
+      "text": "Claude Shipには、この作業を担当する3つのエージェントが含まれています。それは、「Code Review」、「PR Steward（ベータ版）」、そして「Claude Approvals（ベータ版）」です。「Code Review」は一般提供されており、他の2つはベータ版です。 <code>/ship</code> は、Claude Code内で自分で実行するコマンドであり、自身のプルリクエストでClaude Shipを試すことができます。これはClaude Codeの最新バージョンに同梱されており、管理者がいずれかのエージェントを有効化する前でも動作します。現在、最初の2つのステップを部分的に自動化することが可能です。 最後のステップは、ブランチ保護設定および（チームで採用している場合）ポリシーファイルで設定する決定事項です。以下に、Claude Shipを構成する3つのエージェントを使用した流れを説明します："
+    },
+    {
+      "type": "table",
+      "has_header": true,
+      "rows": [
+        [
+          "あなたはClaudeに",
+          "実行",
+          "運行区間"
+        ],
+        [
+          "誰よりも先にバグを見つけよう",
+          "<code>/コードレビュー</code>",
+          "お客様のセッション"
+        ],
+        [
+          "プルリクエストを開き、それをレビューし、フィードバックに基づいて引き続き作業を進める",
+          "<code>/船</code>",
+          "お客様のセッション"
+        ],
+        [
+          "すでに開いたPRを管理する",
+          "<code>/スチュワード</code>",
+          "お客様のセッション"
+        ],
+        [
+          "チームのPR全体に対してこれを自動的に実行する",
+          "Claude号",
+          "Anthropicのクラウドをデフォルトとして、貴社のチームがセットアップします"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "ご自身のPRS"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "今日から始めましょう <code>/code-review</code>"
+    },
+    {
+      "type": "paragraph",
+      "text": "この記事で一つだけ実践するなら、ブランチをプッシュする前に必ずレビューを行ってください。ここでバグを見つけ出しておけば、レビューのコメントやチェックの失敗として後で再浮上し、次のタスクの進行を妨げる可能性が低くなります。Claude Codeのプロンプトで、次のコマンドを入力してください："
+    },
+    {
+      "type": "code",
+      "code": "/code-review",
+      "language": "Text"
+    },
+    {
+      "type": "paragraph",
+      "text": "このツールは、ブランチ上のコミットや未コミットの変更内容について、正確性やバグがないかを確認します。留意すべき点がいくつかあります："
+    },
+    {
+      "type": "code",
+      "code": "/code-review high 1234       # review PR 1234 at high effort\n/code-review --fix           # apply the findings to your working tree\n/code-review --comment 1234  # post the findings on the PR\n/code-review ultra           # run a deeper review in the cloud",
+      "language": "Text"
+    },
+    {
+      "type": "paragraph",
+      "text": "表示レベルは「低」から「最大」まで設定できます。「低」では、レビューで最も確信度の高い所見のみが表示されます。レベルを上げると、確信度の低いものも含め、より多くの情報が表示されます。Claudeは最後に使用したレベルを記憶していますので、リスク状況に変化があった場合は、再度設定し直してください。"
+    },
+    {
+      "type": "paragraph",
+      "text": "いくつか注意点があります："
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "「ウルトラ」設定を使用する際は、特に注意が必要です。この設定はクラウド上で動作し、claude.ai へのログインが必要で、ご利用のプランとは別途課金される場合があります。試す前に、<a href=\"https://code.claude.com/docs/en/ultrareview\">ウルトラレビューのドキュメント</a>をよくお読みください。",
+          "children": []
+        },
+        {
+          "text": "バックグラウンド審査の過程で <code>--fix</code> バックグラウンドでのレビュー中に加えられた編集は、 <code>/rewind</code>によって検出されない場合があります。元に戻しやすいようにしたい場合は、まずコミットを行ってください。",
+          "children": []
+        },
+        {
+          "text": "ローカル <code>/code-review</code> は、あなたの <code>CLAUDE.md</code> ファイルを読み込みますが、 <code>REVIEW.md</code>。これは後で重要になります。",
+          "children": []
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "まず最初にすべきことは、 <code>/code-review</code> 数回実行して、何が検出されるか、どこで誤検出が起こるかを把握することです。これは後で役立ちます。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "走ろう <code>/ship</code> 次の自己ベストを目指して走ろう"
+    },
+    {
+      "type": "paragraph",
+      "text": "準備ができたら、次のように入力してください："
+    },
+    {
+      "type": "code",
+      "code": "/ship",
+      "language": "Text"
+    },
+    {
+      "type": "paragraph",
+      "text": "そのブランチにまだプルリクエストがない場合は、 <code>/ship</code> 次のようになります："
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        {
+          "text": "保留中の変更をコミットしてください。これは、 <code>git add -A</code>を実行したのと同じ動作をするため、 <code>.gitignore</code>が反映されます。必要に応じてブランチが作成され、コミットメッセージの記述には現在のセッションが使用されます。コミット前に通知が表示されるため、Escキーを押すことで中止することができます。",
+          "children": []
+        },
+        {
+          "text": "プッシュして、自分のアカウントでPRを作成してください。",
+          "children": []
+        },
+        {
+          "text": "以下の手順に従ってコードレビューを実行してください <code>/code-review</code>を使用してコードレビューを実行してください。ただし、そのコミットがすでにコードレビューによってレビュー済みの場合は除きます。コードレビューで問題が報告された場合、有効と判断された問題は自動的に修正されます。",
+          "children": []
+        },
+        {
+          "text": "プルリクエストを最大7日間監視します。チェックの失敗、競合、レビューコメントが発生した場合は処理を行い、プルリクエストがマージまたはクローズされた場合は終了します。",
+          "children": []
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "最初のステップでは、 <code>/ship</code> 保留中の変更を、あたかも <code>git add -A</code>を実行したかのように、保留中の変更をコミットするこの最初のステップは、時にユーザーを不意を突くことがあるため、必ず <code>git status</code> を実行してから <code>/ship</code>を実行する前に、必ずを実行してください。"
+    },
+    {
+      "type": "paragraph",
+      "text": "このコマンドは、シークレットのように見える名前のファイルや、次のようなルールを設定するファイルに変更が及ぶ場合、その変更をコミットしません。 <code>CLAUDE.md</code>、 <code>REVIEW.md</code>、といったルールを設定するファイル、あるいは <code>.claude/</code> や <code>.github/</code> ディレクトリ内のファイルなど、ルール設定を行うファイルや、シークレットのように見える名前のファイルに対する変更はコミットされません。これらの変更については、事前に手動でコミットを行う必要があります。"
+    },
+    {
+      "type": "paragraph",
+      "text": "また、パブリックリポジトリで作業している場合、このコマンドでは変更はコミットされません。作業を進める前に、保留中の変更を手動でコミットする必要があります。また、すでにプルリクエストが存在する場合、そのプルリクエストには保留中の変更は含まれません。"
+    },
+    {
+      "type": "paragraph",
+      "text": "<strong>オプション：労力レベル、PR、またはボットの指定</strong>"
+    },
+    {
+      "type": "code",
+      "code": "/ship high            # run at high effort\n/ship 41              # work on pull request #41\n/ship +my-lint-bot    # also read comments from my-lint-bot\n/ship stop            # end the watch",
+      "language": "Text"
+    },
+    {
+      "type": "paragraph",
+      "text": "このコマンドは、デフォルトで、あなた自身、書き込み権限を持つユーザー、およびClaudeのGitHubアプリによるコメントを読み取ります。以下の形式で、追加のボットを指定することができます <code>+name</code>の形式で、追加のボットを指定できます。そのボットがコメントを投稿した場合、そのコメントはコードに対して検証すべきアサーションとして扱われます。"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "ClaudeにPRを見てもらう"
+    },
+    {
+      "type": "paragraph",
+      "text": "Claudeは、あなたのマシン上であなたと同じようにPRを監視し、あなたのクォータを使用します。ノートパソコンを閉じると監視が停止してしまうため、セッションを開いたままにし、マシンの電源を切らないようにしてください。また、GitHub CLIにログインしている必要があり（まず <code>gh auth login</code> ）にログインしている必要があり、また、あなたが作成したプルリクエストのみを監視します。"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"https://code.claude.com/docs/en/permission-modes\">自動モード</a>以外の場合、<a href=\"https://code.claude.com/docs/en/ship-command#what-claude-does-during-a-watch\">時計は</a>プロンプトが表示されるたびに停止し、ユーザーの応答を求めます。権限バイパスモードでは動作しません。なお、Windows では、 <code>/ship</code> PR を開いて確認はできますが、ウォッチは開始されません。"
+    },
+    {
+      "type": "paragraph",
+      "text": "時計には独自のチェックアウトが設定されていることを確認してください。そのブランチはチェックアウトしたままにしておく必要があります。もしすぐに次のタスクに取り掛かる場合は、そのうちの1つについては別のワークツリーを使用するようにしてください。"
+    },
+    {
+      "type": "paragraph",
+      "text": "ウォッチが起動しない場合でも、Claudeがその理由を説明した上で、PRをレビューしてくれます。例えば、 <code>PreToolUse</code> または <code>PermissionRequest</code> リポジトリの <code>.claude/settings.json</code> にBashのやフックがある場合、ウォッチを実行することはできません。"
+    },
+    {
+      "type": "paragraph",
+      "text": "また、このウォッチはユーザーが離れている間もモデルターンを使い続けるため、プランの利用量やAPIの利用料金にカウントされます。初めて使用する際は、利用量が想定の範囲内であることを確認するため、マシンの近くにいることをお勧めします。"
+    },
+    {
+      "type": "heading",
+      "level": 3,
+      "text": "信頼できるリポジトリでのみウォッチを実行してください"
+    },
+    {
+      "type": "paragraph",
+      "text": "watchは、必要に応じてベースブランチをあなたのブランチにマージし、その後、あなたのテストなどのコマンドを実行します。つまり、ベースブランチに変更をマージできる権限を持つユーザーは、watchの実行中にあなたのマシン上でコマンドを実行できることになります。<strong>watchをローカルで実行するのは、ベースブランチに変更をマージできるすべてのユーザーを信頼できるリポジトリに限ってください。</strong>"
+    },
+    {
+      "type": "paragraph",
+      "text": "Claudeには、PRをマージしてはならないと指示されており、Claude Codeもまた、無人ターン中に実行できるghおよびgitコマンドを制限することで、直接のマージやフォースプッシュを防止しています。また、ウォッチ自身のコミットにおいても、ルールを設定するファイルは除外されています： <code>.github/</code>, <code>CODEOWNERS</code>, <code>CLAUDE.md</code>, <code>.claude/</code>、gitフックなど。"
+    },
+    {
+      "type": "paragraph",
+      "text": "ただし、これですべての攻撃経路を防ぐことができるわけではありません。たとえば、テストスクリプトもユーザーの認証情報で実行されるため、ターン中にメッセージを入力すると、そのターンにおける制約が解除されてしまいます。さらに、自動マージが有効になっている場合、ウォッチからの修正が、GitHubによるマージを可能にしてしまう可能性があります。"
+    },
+    {
+      "type": "paragraph",
+      "text": "さらに、監視期間中にClaudeが行ったコミットやプッシュは、リポジトリ内のGitフックの影響を受けないため、必要なチェックがある場合は、それらをCIやブランチルールに追加するようにしてください。"
+    },
+    {
+      "type": "paragraph",
+      "text": "この時計の完全な利用規約については、 <code>/ship terms</code> 製品を初めて使用する前に、本製品を動作させてください。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "<code>/steward</code> 既存のPRについて"
+    },
+    {
+      "type": "paragraph",
+      "text": "多くのプルリクエストは、追加のレビューを必要とせず、マージまで見届けてくれる人がいれば十分です。そのようなプルリクエストがある場合は、そのブランチをチェックアウトして、次のコマンドを実行してください："
+    },
+    {
+      "type": "code",
+      "code": "/steward 41",
+      "language": "Text"
+    },
+    {
+      "type": "paragraph",
+      "text": "これは、 <code>/ship</code>。この機能は、あなたが作成したプルリクエストを監視し、事前にレビューすることなく、チェックの失敗を修正したり、コンフリクトを解決したり、コメントに対応したりといった処理を行います。"
+    },
+    {
+      "type": "paragraph",
+      "text": "PR番号を指定しない場合、現在のブランチのPRをウォッチします。使用するボットは同じものになります <code>+name</code> ボットが使用され、以前と同様の注意点があります。"
+    },
+    {
+      "type": "paragraph",
+      "text": "ただし、PRがすでに「Steward」というラベルが付与されている場合、ローカルウォッチは実行されません。また、ウォッチを実行できない場合、 <code>/steward</code> 何も処理を行いません。"
+    },
+    {
+      "type": "paragraph",
+      "text": "時計を停止させたい場合は、次のいずれかを使用できます。 <code>/steward stop</code> 、あるいは <code>/ship stop</code>を使用できます。1つのセッションで同時に実行できるウォッチは1つだけであるため、新しいウォッチを開始すると、以前のウォッチは終了します。"
+    },
+    {
+      "type": "paragraph",
+      "text": "PR Stewardと <code>/steward</code> PR Stewardと混同しないでください。PR Stewardは、 <code>claude[bot]</code> 管理者に有効化された後に実行されるチーム向けサービスです。 <code>/steward</code> コマンドは、あなたのセッション内で、あなた自身として実行されます。"
+    },
+    {
+      "type": "paragraph",
+      "text": "赤いチェックマークが付いているPRは、手をつけるのに適した候補です。また、競合ループに陥っているPRも良い候補となります。一方、設計に関する議論の真っ最中にあるPRは、その議論を解決するのはあなた自身の役割であるため、避けるべき候補です。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "Claudeは、より重要な電話をあなたにエスカレーションします"
+    },
+    {
+      "type": "paragraph",
+      "text": "監視の一環として、Claudeには、小さな変更を加え、大きな変更を一段と向上させるよう指示が出されています。具体的には次のようなことです："
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "新しいAPIや、より広範な範囲など、何かを再設計してほしいという要望",
+          "children": []
+        },
+        {
+          "text": "解決できなかったセキュリティ上の問題",
+          "children": []
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "また、特定の問題に対しては最大3回まで試行し、その後、試みた解決策を報告します。"
+    },
+    {
+      "type": "paragraph",
+      "text": "これは、<a href=\"https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/\">検証に関するブログ</a>記事で私たちが主張した内容とほぼ同じです。つまり、同じチェックを繰り返し実行し、3回続けて失敗し続けるのであれば、そのアプローチはおそらく間違っているということです。"
+    },
+    {
+      "type": "paragraph",
+      "text": "この時点で、事態はコードの作者にエスカレートすることになる。"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "「IN YOUR REPO」"
+    },
+    {
+      "type": "paragraph",
+      "text": "PRをいくつかこなしていくうちに、あるパターンに気づき始めるでしょう。例えば："
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "同じレビュアーによる同じコメント",
+          "children": []
+        },
+        {
+          "text": "Claudeが解き明かさなければならない設定の手順",
+          "children": []
+        },
+        {
+          "text": "不審な小切手",
+          "children": []
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "チームのために、これらを書き留めておくことができます。どのツールで読み込むかによって、いくつかのファイルのうちのいずれかに記録してください："
+    },
+    {
+      "type": "table",
+      "has_header": true,
+      "rows": [
+        [
+          "繰り返し起こるもの",
+          "中に入れてください",
+          "朗読："
+        ],
+        [
+          "コードが従うべき規約",
+          "<code>CLAUDE.md</code>",
+          "Claude Code、ローカル <code>/code-review</code>、コードレビューおよびプルリクエスト担当"
+        ],
+        [
+          "PRのレビュー方法に関するルール",
+          "<code>REVIEW.md</code>",
+          "コードレビューおよびプルリクエストのステワード（ローカルではない） <code>/code-review</code>"
+        ],
+        [
+          "アプリの起動方法と操作方法",
+          "<code>.claude/skills/verify/SKILL.md</code>",
+          "Claude Codeが変更を検証するとき"
+        ],
+        [
+          "ここのPRはどのように扱われるべきか",
+          "<code>.claude/skills/steward/SKILL.md</code>",
+          "<code>/ship</code>, <code>/steward</code> および広報担当"
+        ]
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "繰り返しコメントがレビュールールになる"
+    },
+    {
+      "type": "paragraph",
+      "text": "例えば、新しいクエリにテナントチェックが確実に含まれているか、同僚から2回確認を求められたとします。ローカルレビューを使用する場合、これを <code>CLAUDE.md</code>に記録できます。というのも <code>/ship</code> は <code>/code-review</code> を使用するため、ここに書き留めておけます。リポジトリにコードレビューが設定されている場合は、ルートディレクトリにレビュー専用のルールを記述できます <code>REVIEW.md</code>にレビュー専用のルールを記述できます："
+    },
+    {
+      "type": "code",
+      "code": "# Review instructions\n\n## What Important means here\nWrong results, leaked data or anything that blocks a rollback.\nStyle and naming are Nit at most.\n\n## Always check\n- Database queries are scoped to the caller's tenant.\n- New API routes have an integration test.\n\n## Keep it quiet\n- Report at most five Nits.\n- Skip generated files and lockfiles.\n- Behavior claims need a file and line.",
+      "language": "Markdown"
+    },
+    {
+      "type": "paragraph",
+      "text": "コードレビューでは、 <code>REVIEW.md</code> レビュー対象のプルリクエストにあるファイルを読み込みません。また、デフォルトブランチが保護されている場合にのみ、パスの除外やニットの制限といった一部の指示が反映されます。"
+    },
+    {
+      "type": "paragraph",
+      "text": "すべてのコメントをルールとして採用すべきではありません。私たちのチームでは、あるパターンが少なくとも2つのPRで繰り返されて初めて、ルールとして検討の対象となるという原則を設けています。その後、担当者がそのルールを追加するPRを承認します。これは採用すべき適切な基準です。また、必要に応じてルールを削除することも大切です。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "セットアップの繰り返しはスキルの確認につながる"
+    },
+    {
+      "type": "paragraph",
+      "text": "もし、Claudeにアプリの起動方法や特定のページへの移動方法をいつも説明しているようなら、それを書き留めておくべきです。 <code>.claude/skills/verify/SKILL.md</code>を作成してください。これはルートディレクトリでも、コードのディレクトリ内でも構いません。"
+    },
+    {
+      "type": "code",
+      "code": "---\nname: verify\ndescription: Run the web app and exercise a change end to end. Use before committing.\n---\n\n1. Start the stack with npm run dev:stack.\n2. Wait for /healthz on port 3000 to return 200.\n3. Sign in with the seeded test account.\n4. Exercise the changed flow in the browser and take a screenshot.\n5. Report the steps you ran and what you saw. Don't report success without them.",
+      "language": "Markdown"
+    },
+    {
+      "type": "paragraph",
+      "text": "コマンドは必ずカスタマイズしてください。"
+    },
+    {
+      "type": "paragraph",
+      "text": "Claudeに何度か実行してもらい、不安定な動作があれば修正してもらってください。信頼できない検証は、人々は無視してしまいます。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "PRのメンテナンスの繰り返しは、スチュワードのルールとなる"
+    },
+    {
+      "type": "paragraph",
+      "text": "これは見落としがちです。ローカルウォッチは、 <code>.claude/skills/steward/SKILL.md</code> 作業ディレクトリからそのファイルを読み込みます。"
+    },
+    {
+      "type": "paragraph",
+      "text": "Anthropicのクラウド上で稼働しているPR Stewardは、デフォルトブランチからそれを読み込みます。"
+    },
+    {
+      "type": "code",
+      "code": "---\nname: steward\ndescription: House rules for looking after PRs in this repository\nuser-invocable: false\ndisable-model-invocation: true\n---\n\n- Regenerate the lockfile with npm install; don't edit it by hand.\n- `e2e-nightly` is flaky. Re-run it once before looking for a cause.\n- Run npm test and npm run lint before pushing a fix.\n- Leave comments about API design to the author.",
+      "language": "Markdown"
+    },
+    {
+      "type": "paragraph",
+      "text": "上記の例では、この2つの設定により、このスキルが「/」メニューに表示されず、Claudeが独自に選択するスキルにも含まれないようになっています。"
+    },
+    {
+      "type": "paragraph",
+      "text": "steward ファイルでは、ウォッチの制限を変更することはできません。ただし、リポジトリにマージできるユーザーであれば誰でもこのファイルを編集できるため、CI への変更をレビューするのと同じくらい慎重に、このファイルへの変更をレビューしてください。"
+    },
+    {
+      "type": "paragraph",
+      "text": "後でチームがPR Stewardを有効にした場合、それらのガイドラインは、デフォルトブランチに反映され次第、Anthropicのクラウド上で適用されます。"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "チームのPRS全体で"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "PR実施後のプロセスの標準化"
+    },
+    {
+      "type": "paragraph",
+      "text": "ご自身のPRをいくつか実行してみれば <code>/ship</code> 数回実行してみると、Claude ShipがチームのPR全体でどのような働きができるか、よく理解できるようになるでしょう。この記事の残りの部分は、管理者との話し合いに向けたものです。具体的には、何を依頼すべきか、そしてどのように安全に導入すべきかについてです。"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"https://code.claude.com/docs/en/claude-ship#who-can-use-claude-ship\">まず始めに</a>、管理者に、リポジトリを1つ、ボランティアを数名、そしてご自身のプルリクエストで「Claude Ship」をテストするための限られた時間を依頼する必要があります。"
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        {
+          "text": "<strong>予算の制限については、あらかじめ合意しておきましょう。</strong>",
+          "children": []
+        },
+        {
+          "text": "<strong>リポジトリのデフォルトブランチを保護します。</strong>リポジトリ管理者はこの要件を設定することで、更新を行う際には最新のプッシュに対して承認済みのプルリクエスト（PR）が必要となるよう確保し、ClaudeのGitHubアプリがバイパスリストに含まれていないことを確認できます。",
+          "children": []
+        },
+        {
+          "text": "<strong>このリポジトリでコードレビューを有効にします。</strong>Claude組織の管理者ロールである「オーナー」は、コードレビューを有効にすることができます。",
+          "children": []
+        },
+        {
+          "text": "<strong>PR Steward を手動モードで有効にします。</strong>同じオーナーが、書き込み権限を持つユーザーがコメントした際 <code>@claude steward</code>、あるいは作成者が自動起動を有効にした場合に、PR Steward が作動するように設定できます。コメント <code>@claude stop</code> を投稿すると、Stewardの動作を停止できます。",
+          "children": []
+        },
+        {
+          "text": "<strong>「オブザーブモード」の承認ポリシーを作成します。</strong>このファイルは他のファイルと同様に扱われます。自身のプルリクエスト（PR）内で作成することも可能ですが、このファイルをマージするとリポジトリで「承認」機能が有効になるため、事前にオーナーの承認を得てください。",
+          "children": []
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "PR Steward はプルリクエストを承認したりマージしたりしないよう設計されています。そのため、マージする前に必要な承認を得るには、ブランチ保護を必ず使用してください。"
+    },
+    {
+      "type": "paragraph",
+      "text": "PR Steward はレビュアーからのコメントを読み取り、それに基づいていくつかのアクションを実行します。他のテキスト解析エージェントと同様、ユーザーのコメントによって誤った判断を下してしまう可能性があります。信頼できる共同作業者がいるリポジトリでのみ使用するようにし、信頼できないユーザーからのコメントに対して PR Steward が行った変更については必ず確認してください。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "最初の承認ポリシーを設定する"
+    },
+    {
+      "type": "paragraph",
+      "text": "承認ポリシーについては、Claude Approvals は <code>.claude/approvals.yml</code> ファイルから読み込みます。最初のポリシーとして、次のような簡単なものが考えられます："
+    },
+    {
+      "type": "code",
+      "code": "# .claude/approvals.yml\nversion: 1\nmode: observe\nrules:\n  - purpose: \"A change takes two people.\"\n    paths: [\"**\"]\n    verdict: { claude: comments, seats: 2 }\n    advisory: [claude/code_review]\n  - purpose: \"A change to the review rules takes two people.\"\n    paths: [\"**/.claude/**\", \"**/REVIEW.md\", \"**/CLAUDE.md\", \"**/CODEOWNERS\", \".github/**\"]\n    nested: inherit\n    verdict: { claude: comments, seats: 2 }",
+      "language": "YAML"
+    },
+    {
+      "type": "paragraph",
+      "text": "<code>seats</code> は承認が必要な人数であり、作成者はそのうちの1つの席を占めることができます。"
+    },
+    {
+      "type": "paragraph",
+      "text": "ただし、ひとつ注意点があります。ウォッチがベースブランチをマージした後、最新のコミットはマージコミットとなり、その作成者欄には誰も表示されません。そのため、プルリクエストの作成者はコメント欄に <code>@claude approve</code>。"
+    },
+    {
+      "type": "paragraph",
+      "text": "ルールの判定結果が <code>claude: comments</code>、Claudeは承認しません。複数のルールが一致する場合は、最も厳しいルールが優先されます。観察モードでは、チェックの結果は単に「もし実行されていたらどのような判定が下されていたか」を示すだけです。Claudeは何も承認しません。"
+    },
+    {
+      "type": "paragraph",
+      "text": "アドバイザリ行を削除しないでください。ポリシーファイルがデフォルトブランチに配置されると、Code Review は、その名前を含むルールに一致するプルリクエストに対してのみ自動的に開始されます。その行がないと、自動レビューは停止してしまいます。アドバイザリレビューは判定結果を変更せず、既存の設定に基づいて実行されます。 「Code Review」という名前を含むポリシーは、Code Reviewがオフになっている場合でも、有料のレビューを開始することができます。"
+    },
+    {
+      "type": "paragraph",
+      "text": "Claudeのレビューに合格した場合、パスに必要な条件を緩和できる箇所を確認したい場合は、アドバイザリ行をオーバーライドに置き換え、ルールの目的をそれに合わせて更新してください。例えば、「Claudeのレビューに合格した場合、1つあれば十分であり、Claudeが承認する」といった具合です。"
+    },
+    {
+      "type": "code",
+      "code": "    override:\n      - { if: \"claude/code_review = pass\", verdict: { claude: approves, seats: 1 } }",
+      "language": "YAML"
+    },
+    {
+      "type": "paragraph",
+      "text": "このオーバーライドは「コードレビュー」も対象としているため、それらのプルリクエストには引き続き自動レビューが適用されます。レビューに合格すると、オーバーライドによって、ルールの判定が「1席」と「Claudeの承認」に置き換えられます。 その1枠は作成者が埋めることができるため、チェックではClaudeが承認したであろうと報告できるようになります。しかし、プルリクエストの本文によってClaudeのレビュー判断が左右される場合があり、その場合はこのオーバーライドによって、そのプルリクエストに必要な承認数が引き下げられます。"
+    },
+    {
+      "type": "paragraph",
+      "text": "常に人間の確認が必要なパスがある場合は、それらをオーバーライドのないルールに設定してください（次のセクション、手順 1）。これをマージする前に、予算担当者に伝えてください。<strong>このようにClaudeのレビューを利用するポリシーでは、オブザーブモードであってもコードレビューの課金が開始されます。</strong>コードレビューの設定に関係なく、プッシュを行うたびに課金される可能性があります。"
+    },
+    {
+      "type": "paragraph",
+      "text": "また、「このPRはマイグレーションに関連しているか？」といった質問に対して、独自の分類器を作成することもできます。<a href=\"https://code.claude.com/docs/en/approvals-classifiers#add-a-custom-classifier\">カスタム分類器</a>は <code>.claude/classifiers/&lt;name&gt;/def.yml</code> のデフォルトブランチに配置され、オブザーブモードであっても実行ごとに課金されます。まずはパスとコードレビューの結果に焦点を当てて始めてみてください。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "監視および執行への移行"
+    },
+    {
+      "type": "paragraph",
+      "text": "私たちのチームでは、社内のコミットゲートにおいて、オブザーブモードと同じプロセスを採用しています。これにより、オブザーブモードで下されたであろう決定がログに記録されるため、強制適用する前に誤検知を分析することができます。これらの決定内容は、「Claude Approvals」チェックおよび関連するコメントで確認できます。"
+    },
+    {
+      "type": "paragraph",
+      "text": "「観察モード」の価値を実感できるのは、実際にモニタリングを行って初めてです。導入してから1～2週間経ったら、マージされたプルリクエストを改めて確認し、その決定内容がレビュー担当者の行動とどのように一致しているかを検証してください。"
+    },
+    {
+      "type": "paragraph",
+      "text": "オーバーライドを追加すると、最初の2行が適用されます。"
+    },
+    {
+      "type": "table",
+      "has_header": true,
+      "rows": [
+        [
+          "その方針では次のように述べられていた。",
+          "査読者の方々",
+          "どうすればいいか"
+        ],
+        [
+          "承認する",
+          "異議なく承認された",
+          "ルールを守りましょう"
+        ],
+        [
+          "承認する",
+          "変更を求められた",
+          "人物を必要とするパスルールを追加するか、修正してください <code>REVIEW.md</code> レビューで検出されるべきだった場合は修正してください"
+        ],
+        [
+          "2人必要です",
+          "毎回、一目で承認される",
+          "十分な例を確認したら、ルールを絞り込むことを検討してください"
+        ],
+        [
+          "2人必要です",
+          "真剣な疑問があった",
+          "ルールを守りましょう"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "いくつかのPRの例を見てみましょう。あなたならどのように判断したでしょうか？どのルールに基づいて判断したのでしょうか？どこを修正すべきだと思いますか？特に2行目に注意を払い、ルールを緩和する前に、まずそこを修正してください。"
+    },
+    {
+      "type": "paragraph",
+      "text": "適用する前に知っておくべきことが1つあります。Claudeによる承認は、GitHub上では正式な承認として扱われます。ルールセットで必要な承認が1つだけの場合、Claudeによる承認だけで十分となる可能性があります。そのため、ポリシーとブランチのルールを併せて確認してください。"
+    },
+    {
+      "type": "paragraph",
+      "text": "自動マージを使用していて、作成者しか満たせないポリシー（上記のオーバーライドなど）がある場合、誰も何もせずにプルリクエストがマージされてしまう可能性があります。各パスについて、それが許容できるかどうかを明確に判断し、それを文書化してください。"
+    },
+    {
+      "type": "paragraph",
+      "text": "その後、次の順序でロックしてください："
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        {
+          "text": "常に別の担当者の確認が必要なパスについては、「if」や「override」を含まないルールを使用してください。このルールは、いかなる分類結果によっても上書きされることはなく、 <code>nested: inherit</code> 独自のポリシーを持つサブディレクトリにも適用されます。\nCODEYAML  - purpose: \"Auth、billing、CI では、著作者ではない人物を割り当てる。\"\n    paths: [\"src/auth/**\", \"src/billing/**\", \".github/**\"]\n    nested: inherit\n    verdict:\n      claude: comments\n      seats: [{ count: 1, from: [humans, \"!pr/authors\"] }]",
+          "children": []
+        },
+        {
+          "text": "削除 <code>mode: observe</code> してマージします。これで、Claudeはルールで承認と指定されている箇所であればどこでも承認できるようになりました。",
+          "children": []
+        },
+        {
+          "text": "約5分後、 <code>@claude approvals rerun</code> オープンなPRに対して行われるため、古い結果はすべてクリーンアップされます。再実行時には、分類器への負荷が再び発生する可能性があります。",
+          "children": []
+        },
+        {
+          "text": "リポジトリ管理者に、Claude Approvals チェックを必須に設定し、そのソースとして Claude アプリを選択するよう依頼してください。それまでは、チェックの結果にかかわらず、プルリクエストはマージされる可能性があります。",
+          "children": []
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "Claude Ship やローカルコマンドは AI を活用していますが、バグやセキュリティ上の問題、その他の問題を見落とす可能性があるため、既存のテスト、スキャナー、レビュー担当者はすべて維持してください。"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "今週やってみたいこと"
+    },
+    {
+      "type": "paragraph",
+      "text": "Claude Codeチームとしては、エージェントに依頼した人物が変更の責任を負うことを明確にしておきたいと思います。まるでその人物が自ら入力したかのような扱いになります。"
+    },
+    {
+      "type": "paragraph",
+      "text": "PRの範囲、設計、根拠、およびマージ可能な条件に関する決定権は、引き続き貴チームが持つべきです。これらの原則を踏まえて、まずは以下の点から着手してみてください："
+    },
+    {
+      "type": "list",
+      "ordered": true,
+      "items": [
+        {
+          "text": "<strong>本日の作業： </strong><code>/code-review</code> 現在のブランチで実行してください。何が間違っていたか、何が抜け落ちていたかをメモしておいてください。",
+          "children": []
+        },
+        {
+          "text": "<strong>次のPR：</strong>マージ権限を持つ全員を信頼できるリポジトリでは、 <code>/ship</code>、そしてそのまま続けてみてください。別のターミナルで <code>/steward</code> 別のターミナルを開き、git checkout を実行して、既存のPRで試してみてください。",
+          "children": []
+        },
+        {
+          "text": "<strong>金曜日までに：</strong>最も頻繁に繰り返したルールを盛り込んだ、小さなPRを作成してください。 <code>CLAUDE.md</code>、 <code>REVIEW.md</code>、またはスキルに、最も頻繁に繰り返したルールを盛り込んでください。 <code>/ship</code> はルールファイルをコミットしないため、コミットは自分で行ってください。PRと、例として示したobserve-modeポリシーをチームと共有してください。",
+          "children": []
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "もしそうされるなら、どのルールファイルが最も効果的だったか、またどのタスクを今後も自分で続けることにしたのか、ぜひ教えていただきたいです。"
+    }
+  ]
+}
