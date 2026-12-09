@@ -1,0 +1,457 @@
+{
+  "url": "https://claude.dev/blog/unhobbling-agent-harnesses/",
+  "title": "Unhobbling agent harnesses",
+  "title_ja": "足かせ解除用ハーネス",
+  "published": "2026-12-08T12:00:00+00:00",
+  "author": "Lance Martin",
+  "category": "Playbooks",
+  "summary": "Common anti-patterns to avoid.",
+  "summary_ja": "避けるべき一般的なアンチパターン。",
+  "translated_at": "2026-12-09T01:07:16.778998+00:00",
+  "blocks": [
+    {
+      "type": "paragraph",
+      "text": "エージェントのハーネスは、<em>構造を与える</em>ことと、<em>Claudeの邪魔にならないこととの</em>バランスをとらなければならない。"
+    },
+    {
+      "type": "paragraph",
+      "text": "ハーネス・エンジニアリングでは、モデルの限界を補ったり、エージェントの失敗を修正したりするために、規定的な指示といった「<em>構造</em>」を<em>追加</em>することがよくあります。しかし、Claudeの能力が高まるにつれて、もはや役に立たなくなった構造を取り除き、<em>Claudeの邪魔にならないように</em>することが重要になります（図1）。"
+    },
+    {
+      "type": "paragraph",
+      "text": "この記事では、フロンティアモデルの性能を低下させるハーネスのアンチパターンをいくつか特定しています。また、それらを発見・修正するのに役立つ、<a href=\"https://github.com/anthropics/skills/tree/main/skills/claude-api\">claude-api </a>スキルに含まれる 2 つのコマンド「<a href=\"https://claude.dev/blog/unhobbling-agent-harnesses/#applying-this-guidance\">harness-audit</a>」<a href=\"https://claude.dev/blog/unhobbling-agent-harnesses/#applying-this-guidance\">と「prompt-audit」</a>についても紹介します。"
+    },
+    {
+      "type": "video",
+      "url": "https://claude.dev/media/ed673d996eff9552dbc1d0c6153c8fd47d3117c597fa7895be4d9cc88924e1a7.mp4",
+      "caption": "<b>図1</b>　ハーネスの構造における「ゴールドイルックス」ゾーンは、モデルごとに異なる。"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "CLAUDEにはもはや存在しない隙間を埋める"
+    },
+    {
+      "type": "paragraph",
+      "text": "Claudeは、自身の作業の検証や長期的なタスクの処理において向上しましたが、そのせいで、昨日のベストプラクティスが今日のアンチパターンとなってしまいました。以下のパッチは、パフォーマンスの向上をもたらさないまま、コストを増大させることが多くなっています。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "検証の儀式"
+    },
+    {
+      "type": "paragraph",
+      "text": "以前のClaudeモデルでは、<a href=\"https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents\">作業内容を確認せずに完了としてしまうことがありました</a>。この問題に対処するため、ハーネスでは「作業内容を再確認する」といった規範的な指示という形で構造が追加されました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "「Opus 5」のリリース以降、より高度なモデルでは、指示されなくても自ら処理結果の検証を行うようになりました。そのため、現在ではドキュメントにおいて、<a href=\"https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5#task-scope-and-over-verification\">この種の検証手順に関する指示を削除</a>することを推奨しています。"
+    },
+    {
+      "type": "paragraph",
+      "text": "その悪影響を実証するため、おもちゃのサポートデスクベンチマークを用いて検証リチュアルを適用しました。Claude Opus 5.5に対し、払い戻しやエスカレーションが発生した後に注文情報を再度検索するよう指示するリチュアルを導入したところ、パフォーマンスの向上は一切見られない一方で、不要な検索によりコストが約23%増加することが確認されました（図2）。"
+    },
+    {
+      "type": "image",
+      "url": "https://claude.dev/media/fbc53c0bfb80918044c8b98c55bfa81508b3c8929aa96e10f5ab575d0bac8a46.png",
+      "caption": "<b>図2</b>　サポートデスクのベンチマーク調査において、返金やエスカレーションが発生した後にエージェントに「注文内容を再度確認する」よう指示する検証手順により、44件のチケット全体で、1件あたりのコストが平均で約23％増加した。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "冗長なレビュー手順"
+    },
+    {
+      "type": "paragraph",
+      "text": "初期のClaudeモデルは、長期的なタスクにおいて信頼性が低かった。この問題は、Claudeに<em>中間的な</em>アクションや作業段階を見直させ、次の意思決定を導くよう促すなど、構造を追加する仕組みを用いることで緩和できた。例えば、Claude Opus 4.5を使ってゲーム作成ツールを構築する際、各ビルド段階の後にアプリをテストするための<a href=\"https://www.anthropic.com/engineering/harness-design-long-running-apps\">評価エージェントを追加した</a>。"
+    },
+    {
+      "type": "paragraph",
+      "text": "Claude Opus 4.6 では、この評価処理を中間ビルド段階から、最終アプリケーションの単一の作業完了チェックへと移行しました。これにより、Claude Code の <a href=\"https://code.claude.com/docs/en/goal\"><code>/goal</code></a> や、Claude Managed Agents（ベータ版）<a href=\"https://platform.claude.com/docs/en/managed-agents/workflow-runs\">の動的ワークフロー</a>といったハーネス機能を利用して、これらの最終的な完了チェックを行うことができるようになりました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "当社のサポートデスクのベンチマークテストでは、すべてのツール呼び出しを確認するレビュアーを導入したところ、チケットあたりのコストが約89％上昇した一方で、精度は向上しなかった（図3）。"
+    },
+    {
+      "type": "image",
+      "url": "https://claude.dev/media/4ffaa369fd941d892651004b70f10d8c18b522f423e166ba43e8d024b20b9266.png",
+      "caption": "<b>図3</b>　当社のサポートデスク・ベンチマークにおいて、すべてのツール呼び出しを検証するレビューア・モデルは、ベースラインのテストフレームワークと比較して、チケット1件あたりのコストを平均で約89％増加させた。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "推論の足場"
+    },
+    {
+      "type": "paragraph",
+      "text": "組み込みの思考機能が導入される前は、Claudeは可視化された出力に基づいてのみ推論を行うことしかできませんでした。ハーネスは構造を追加し、Claudeに声に出して考えることや、特定の<code>&lt;brainstorm&gt;</code>タグ内でブレインストーミングを行うよう指示しました。その後、ハーネスでは専用の<a href=\"https://www.anthropic.com/engineering/claude-think-tool\">「思考」ツール</a>も使用できるようになり、ツールの呼び出しの合間に思考を行うことが可能になりました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "Claude 4モデル以降、<a href=\"https://platform.claude.com/docs/en/build-with-claude/extended-thinking\">インターリーブ型思考により</a>、Claudeはツール呼び出しの合間にネイティブに推論を行えるようになり、ほとんどの場合、専用の思考ツールは不要になりました。<a href=\"https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5\">Opus</a> <a href=\"https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5\">5.</a>5では、Claudeに推論内容を書き出すよう求める指示を出すと、リクエストが拒否されることさえあります。"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "CLAUDEに問題の解き方を教える"
+    },
+    {
+      "type": "paragraph",
+      "text": "構造によって、Claudeが問題を解決する方法が決まることもありますが、現在ではClaudeが自らより良い解決策を見つけられることが多くなっています（図4）。"
+    },
+    {
+      "type": "video",
+      "url": "https://claude.dev/media/be194e02c6999b9f745be927c743ef70c5516f51234b81de6518c56cbce82017.mp4",
+      "caption": "<b>図4</b>　ハーネスは<b>、</b>問題を解決するための特定の方法を指定することで、Claudeの行動を制限することができる"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "固定プロセスに関するガイダンス"
+    },
+    {
+      "type": "paragraph",
+      "text": "以前のClaudeモデルでは、タスクの実行方法について指示が必要になることがよくありました。ハーネスは、ステップの順序が固定された<a href=\"https://www.anthropic.com/research/building-effective-agents\">ワーク</a>フローやルールといった形で、コードにこの構造を追加しました。当社のゲーム制作ツールでは、Claude Opus 4.5は一貫性を保つために<a href=\"https://www.anthropic.com/engineering/harness-design-long-running-apps\">スプリントに分割された長期的なビルドを</a>必要とし、Claude Codeはルールを使用してファイルの削除などのミスを防いでいました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "「Claude Opus 5」や「Claude Fable 5」といったモデルにおいて、Claude Codeは、多くの固定ルールを含む<a href=\"https://claude.dev/blog/the-new-rules-of-context-engineering-for-claude-5-generation-models/\">システムプロンプトの80%以上を</a>削除しましたが、コーディング評価において測定可能な性能低下は見られませんでした。この変更により、判断の主体がプロンプトからClaudeへと移行しました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "例えば、以前のClaude Codeシステムのプロンプトでは、Claudeに対し、デフォルトでコメントを避けるよう指示していました。このルールは事前に決められていたため、詳細なdocstringが含まれるコードベースでは不適切だった可能性があります。 これに代わって導入されたプロンプトでは、Claudeに対し、周囲のコードの「コメントの密度、命名規則、およびイディオム」に合わせるよう指示したため、Claudeはコードベースの文脈に基づいて判断するようになりました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/\">フェルマーの最終定理</a>（FLT）に対する我々の形式化においても、同様の変化が見られます。<a href=\"https://www.anthropic.com/research/formalizing-fermats-last-theorem\">最初の形式化</a>では、エージェントは初期のいくつかの試行において、プロジェクトの進捗を見失ってしまいました。 そこで、エージェントが作業をどのように分割し、追跡するかを体系化したプラットフォーム「Prove2Me」に切り替えることで、構造を明確化しました。その後、Claude Fable 5.1と概ね同等の内部研究モデルが、証明を完了させました。 <a href=\"https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/\">その後の</a>実行では、Prove2MeをgitやSQLデータベースといった汎用ツールに置き換えました。Fable 5.2の初期バージョンが、チームの調整方法を決定しました（図5）。以前の証明の一部を基に、チームはより短時間で証明を完了させ、出力トークンの3分の1しか使用しませんでした。"
+    },
+    {
+      "type": "video",
+      "url": "https://claude.dev/media/996a30494cb2f3ede1c24e67fe2c93f6e9129a71e844fe732131edd6a2acaf38.mp4",
+      "caption": "<b>図5</b> FLTの形式化にあたり、我々はClaudeにデータベースを提供したが、その使い方はClaudeに指示しなかった。リーダーエージェントがテーブルを設定し、1,000体のエージェントからなるチームがそこに書き込み（赤）および読み取り（緑）を行った。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "細身の工具"
+    },
+    {
+      "type": "paragraph",
+      "text": "ツールは、Claudeがどのような行動をとれるかを決定することで、問題の解決方法を形作ります。用途が限定されたツールは、特定の行動を見つけやすく、使いやすくすることで、能力の低いモデルを支援することができます。例えば、メッセージングツールは、エージェントに明確なコミュニケーション手段を提供します。"
+    },
+    {
+      "type": "paragraph",
+      "text": "しかし、Claudeの能力が高まるにつれて、機能の限定されたツールは、その開発者があらかじめそのツールの機能を決定してしまうため、成長の足かせとなり得ます。より高性能なモデルであれば、Claudeが容易に理解できるシンプルなインターフェースと幅広い用途を兼ね備えた汎用ツールを、より効果的に活用することができるのです。"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"https://claude.dev/blog/safely-scaling-multi-agent-teams-with-fable-5-2/\">FLT</a>の取り組みでは、エージェントにメッセージングツールの代わりに共有SQLデータベースを提供しました。Claudeは、お知らせ、割り当て、メモ、サブタスク、および完了した作業用のデータベーステーブルを作成しました（図5）。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "キャリブレーションが不適切なサブエージェント"
+    },
+    {
+      "type": "paragraph",
+      "text": "ハーネスは、作業を分割することで、Claudeが問題を解決する方法を形作ることもできます。以前のモデルでは、ハーネスによって構造が追加され、コンテキストが事前に定義されたサブエージェントの役割に分割されたり、サブエージェントへの委任の決定が強制されたりすることがありました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "Claudeはコンテキスト管理の能力が向上し、<a href=\"https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#subagent-orchestration\">指示されなくてもサブエージェントに処理を委任</a>できるようになりました。複数の企業での導入事例を通じて、スキルを活用してコンテキストを管理する単一のエージェントの方が、あらかじめ定義された専門サブエージェントのチームよりも優れたパフォーマンスを発揮することが<a href=\"https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop\">判明しました</a>。"
+    },
+    {
+      "type": "paragraph",
+      "text": "当社のサポートデスクのベンチマークでは、Claudeに単に専門家を割り当てるのではなく、事実確認を専門家に依頼させたところ、チケットあたりのコストが約55%増加しました。専門家は独自に情報検索を行いましたが、Claudeも結局は同じ注文情報を検索することが多かったのです（図6）。"
+    },
+    {
+      "type": "image",
+      "url": "https://claude.dev/media/1b63d7d7ed649d4c7c889027c7753d56e502d66fd4c7e447df8554612f9aa46c.png",
+      "caption": "<b>図6</b>　当社のサポートデスクのベンチマークテストでは、事実確認を専門家に委任するよう指示した場合、専門家の対応が選択肢として提示されているが必須ではない場合と比較して、チケット1件あたりの平均コストが約55％増加した。"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "リソース信号の隠蔽または改ざん"
+    },
+    {
+      "type": "paragraph",
+      "text": "問題をどのように解決すべきかを判断する際、Claudeは、自分にどれだけの時間があるか、どれだけの時間を費やせるか、そしてどれくらいの強度で取り組むべきかを知ることで、しばしば有益な情報を得ています。ハーネスは、こうしたシグナルを隠したり、歪めたりすることがあります（図7）。"
+    },
+    {
+      "type": "video",
+      "url": "https://claude.dev/media/9dba267cb8c0784bcc275a54cac28d852db79741caf18053a2f1eaf6b43e43b1.mp4",
+      "caption": "<b>図7　</b>Claude<b>は</b>、認識できない制限に基づいて計画を立てることはできず、制限が小さすぎると作業が途中で中断されてしまう"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "トークン予算の不足"
+    },
+    {
+      "type": "paragraph",
+      "text": "ハーネスは、固定されたトークン予算など、Claudeの作業量を制限する仕組みを追加することができます。トークンの使用量はモデルによって異なり、あるモデルに合わせて設定された予算が、別のモデルでは少なすぎる場合があります。"
+    },
+    {
+      "type": "paragraph",
+      "text": "例えば、<a href=\"https://platform.claude.com/docs/en/models/opus-5-5/migration-guide\">リクエストあたりの</a>出力<a href=\"https://platform.claude.com/docs/en/models/opus-5-5/migration-guide\">トークン</a>数を増やすことができる「思考」機能は、Claude Opus 4.8 およびそれ以前の Opus モデルでは、デフォルトでオフになっていました。Opus 5.5 では、常にオンになっています。"
+    },
+    {
+      "type": "paragraph",
+      "text": "タスクに対して予算が少なすぎる場合、Claudeは作業が完了する前に停止することがあります。当社のサポートデスクのベンチマークテストでは、Claudeに12件のチケットを処理するシフトに対して6,000トークンの予算を割り当て、カウントダウンを表示しました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "この制限を強制する仕組みは何もなかったが、カウントダウンが残り少なくなると、Claudeは作業を中断し、引き継ぎメモを作成したものの、それを引き継ぐ者はいなかった。その結果、各シフトにおける直近5件のチケットのうち解決できたのはわずか41％にとどまった。これに対し、40,000トークンの予算を割り当てた場合は100％が解決されていた（図8）。"
+    },
+    {
+      "type": "image",
+      "url": "https://claude.dev/media/86ac4a3cbcd02a37894a06307736601a5238ccab6f9a39c66dbcd6bc27839c13.png",
+      "caption": "<b>図8</b> 当社の簡易サポートデスクベンチマークでは、12件のチケットを処理するシフトに対して6,000トークンの予算を設定した場合、シフト終了時点で90件のチケットのうち37件（41％）が解決されたのに対し、40,000トークンから同じカウントダウンを行った場合は90件中90件が解決された。 「レイトシフト」とは、18シフトにわたる最後の5件のチケットを指します。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "時間の感覚がない"
+    },
+    {
+      "type": "paragraph",
+      "text": "ハーネスには、タイムアウトなど、Claudeの稼働時間を制限する仕組みが組み込まれることがあります。その制限時間に対して経過時間を表示する時計がないと、Claudeは稼働時間を誤って判断してしまう可能性があります。その結果、タイムアウトまでに完了できない作業を開始してしまったり、作業の確認を行う時間がまだ残っているにもかかわらず停止してしまったりする恐れがあります。"
+    },
+    {
+      "type": "paragraph",
+      "text": "Opus 5.5 は、ハーネスが<a href=\"https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#time-signals-for-multi-agent-harnesses\">経過時間を</a>示す場合、それに<a href=\"https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5-5#time-signals-for-multi-agent-harnesses\">非常に敏感に反応</a>します。これは、Claudeが割り当てられた時間をどのように使うかについて意思決定を行わなければならないサブエージェントの管理に役立ちます。時間予算があれば、Claudeは作業のペースを調整し、より多くのサブエージェントを並行して稼働させることで、より早く作業を完了させることができます。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "ブースター"
+    },
+    {
+      "type": "paragraph",
+      "text": "以前のモデルは、指示に対する反応が鈍かった。ハーネスは、Claudeに努力を引き出すための構造を与え、その中には「IMPORTANT」「MUST」「CRITICAL」といった指示を強調する要素も含まれていた。"
+    },
+    {
+      "type": "paragraph",
+      "text": "Claudeはその後、システムのプロンプトに対して<a href=\"https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#tool-usage\">より適切に応答</a>するようになりました。また、「<a href=\"https://platform.claude.com/docs/en/build-with-claude/effort\">effort」パラメータ</a>を使用することで、システムが行う作業の量を制御することができます。 ブースターは現在、二次的な、未調整の「effort」シグナルとなっています。当社のサポートデスクのベンチマークでは、「すべてのチケットで特に注意を払う」という設定により、返金チケットにおいて顧客の返金履歴の確認が追加され、コストが約11％増加しました（図9）。"
+    },
+    {
+      "type": "image",
+      "url": "https://claude.dev/media/51df205dfbd50998dd82112ce4bb80eca5065849fb908c0acce8e404f4d9db61.png",
+      "caption": "<b>図9</b>　当社のサポートデスクのベンチマーク調査によると、エージェントに対して「すべてのチケットで特に注意を払うよう」指示するブースターは、チケット1件あたり平均11％のコスト増をもたらした。"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "構造の追加と削除"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "全体的な指針"
+    },
+    {
+      "type": "paragraph",
+      "text": "これらのアンチパターンを解決し、回避する方法について、現在の指針を以下に示します。"
+    },
+    {
+      "type": "paragraph",
+      "text": "<strong>検証</strong>"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "明確な完了基準に基づいて、完了した作業の<a href=\"https://claude.dev/blog/how-the-claude-code-team-thinks-about-verification/\">チェックを行う</a>。",
+          "children": []
+        },
+        {
+          "text": "特定の検証エラーをClaudeに返送し、再試行の回数を制限する。",
+          "children": []
+        },
+        {
+          "text": "冗長な検証手順や、中間的な品質レビューのステップは避けること。",
+          "children": []
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "<strong>努力</strong>"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "Claudeの作業の激しさを、<a href=\"https://platform.claude.com/docs/en/build-with-claude/effort\">努力の</a>度合いによって調整します。",
+          "children": []
+        },
+        {
+          "text": "ブースター（重要、必須、極めて重要）や、定型的な推論は避けること。",
+          "children": []
+        },
+        {
+          "text": "作業が表面的なものに見える場合は、指示を出す前に、もっと力を入れてみてください。",
+          "children": []
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "<strong>プロセスの指針</strong>"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "Claudeに、目標、<a href=\"https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices#add-context-to-improve-performance\">その背景にある理由</a>、および達成基準を伝えてください。",
+          "children": []
+        },
+        {
+          "text": "手順の順序や完全性が重要でない限り、手順を指定することは避けてください。",
+          "children": []
+        },
+        {
+          "text": "時代遅れのルールを撤廃する。",
+          "children": []
+        },
+        {
+          "text": "守っているルールについては、それがいつ適用されるのか、そしてその理由を説明してください。",
+          "children": []
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "<strong>工具の設計</strong>"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "Claudeに、シンプルなインターフェースを備えた汎用ツール（シェルやSQLなど）を提供してください。",
+          "children": []
+        },
+        {
+          "text": "重複する単機能ツールは避ける。",
+          "children": []
+        },
+        {
+          "text": "境界を強制するツールや、テストの結果有用であることが判明したツールは、厳選して残しておく。",
+          "children": []
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "<strong>マルチエージェント</strong>"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "<a href=\"https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-opus-5#controlling-subagent-spawning\">サブエージェントへの委任が有効となる場合を、</a>Claudeに伝えてください。",
+          "children": []
+        },
+        {
+          "text": "強制的な権限委譲は避けること。",
+          "children": []
+        },
+        {
+          "text": "Claudeに、<a href=\"https://claude.com/resources/articles/building-agents-when-to-fold-subagents-into-your-main-agent-loop\">各部分が要求するコンテキストに応じて作業を分割</a>させましょう。",
+          "children": []
+        },
+        {
+          "text": "固定されたサブエージェントの役割（例：組織図を反映した役割など）は避けるようにしてください。",
+          "children": []
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "<strong>リソースシグナルと永続性</strong>"
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "Claudeに対し、計画を立てる際に考慮すべきリアルタイムおよびトークンの制限を表示する。",
+          "children": []
+        },
+        {
+          "text": "手早く終わらせるか、利用可能なリソースを活用するか、どちらにするか決めてください。",
+          "children": []
+        },
+        {
+          "text": "Claudeが<a href=\"https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/prompting-claude-fable-5-2\">早期に停止</a>する場合、避けるべき停止の種類を挙げつつ、必要な承認手続きは維持してください。",
+          "children": []
+        },
+        {
+          "text": "タスクに対してリソースの上限が小さくなりすぎないように注意しつつ、最終的な安全策として厳格な上限は設けておくこと。",
+          "children": []
+        }
+      ]
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "本指針の適用"
+    },
+    {
+      "type": "paragraph",
+      "text": "また、このガイダンスを、Claude Codeで実行可能な<a href=\"https://github.com/anthropics/skills/tree/main/skills/claude-api\">スキル</a>としても実装しています。<code>CLAUDE.md</code>やスキルなどのClaude Codeの指示内容を監査するには、ターミナルで更新を行い、セッション内で以下を実行してください："
+    },
+    {
+      "type": "code",
+      "code": "$ claude update\n$ claude\n> /doctor prompt-audit",
+      "language": "Text"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"https://platform.claude.com/\">Claudeプラットフォーム上で</a>構築されたカスタムハーネスの場合、エージェントの作業ディレクトリで以下のコマンドを実行して、プロンプト、ツールの説明、またはスキルを確認してください："
+    },
+    {
+      "type": "code",
+      "code": "$ claude update\n$ claude\n> /claude-api prompt-audit",
+      "language": "Text"
+    },
+    {
+      "type": "paragraph",
+      "text": "また、ハーネスコード自体にアンチパターンがないか確認することもできます："
+    },
+    {
+      "type": "code",
+      "code": "> /claude-api harness-audit",
+      "language": "Text"
+    },
+    {
+      "type": "paragraph",
+      "text": "サポートデスクのベンチマークに、8つのアンチパターンを1つずつ意図的に組み込み、それぞれに対して対応監査を実行しました。平均して、監査コマンドによりチケットあたりのコストが約23%削減されました（図10）。これらのパターンは私たち自身が意図的に組み込んだものであるため、あくまで一例としてご参照ください。"
+    },
+    {
+      "type": "image",
+      "url": "https://claude.dev/media/ead32ed2119e1177324bddc8d671a485b83983c76fd2e916a39c7930a767d292.png",
+      "caption": "<b>図10</b>　当社のサポートデスクベンチマークでは、監査の実施により、チケット1件あたりのコストが約23％削減され、正確性は約0.8ポイント向上しました。各棒グラフは、5つのプロンプトパターンと3つのハーネスパターンの平均値を示しており、それぞれ個別に投入・測定されています。"
+    },
+    {
+      "type": "paragraph",
+      "text": "これらのガイドラインは概ね有用であることが確認されていますが、すべてのハーネスに当てはまるとは限りません。ご自身のハーネスへの影響を測定するには、監査で提案された変更を適用する前後に評価を実行し、スコアとコストを比較してください。ここで紹介するガイダンスの範囲外にあるハーネスの問題点を見つけるには、Claudeに確認してみてください。"
+    },
+    {
+      "type": "paragraph",
+      "text": "無人実行では、ファイルの欠落、認証情報の不備、エラーなしで失敗するツールなど、タスクや環境に関する問題を報告するためのツールをClaudeに用意してください。これらの報告により、そうでなければ見逃してしまう可能性のあるハーネスの問題が明らかになることがあります。<code>/claude-api harness-audit</code>では、このようなツールがまだ導入されていない無人ハーネスに、このツールを追加することを推奨しています。 プロジェクトでレポートが保存されている場合、監査ではそれらを証拠として使用します。"
+    },
+    {
+      "type": "paragraph",
+      "text": "Claudeの能力が高まるにつれて、このガイダンスやハーネス構造の「最適範囲」も変化していきます。これらのコマンドは、現時点での最良のガイダンスを反映するよう更新されていますので、引き続きこれらのコマンドを活用して、Claudeの能力に合わせてプロンプトやハーネスを調整してください。"
+    }
+  ]
+}

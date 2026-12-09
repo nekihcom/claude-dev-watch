@@ -1,0 +1,485 @@
+{
+  "url": "https://claude.dev/blog/our-prs-doubled-every-45-days/",
+  "title": "Our PRs doubled every 45 days. Here's how code review kept up.",
+  "title_ja": "当社のPRは45日ごとに倍増しました。コードレビューがどのようにそのペースに対応したかをご紹介します。",
+  "published": "2026-12-08T12:00:00+00:00",
+  "author": "Mohamed Hegazy",
+  "category": "Engineering",
+  "summary": "How we decide which changes need a human reviewer: across the Claude Code CLI and the Claude apps, reverts fell by about two thirds while we landed more than seven times as many changes.",
+  "summary_ja": "どの変更に人間のレビューが必要かを判断する方法：Claude Code CLIとClaudeアプリ全体で、マージの取り消しはおよそ3分の2減少した一方で、マージされた変更の数は7倍以上になりました。",
+  "translated_at": "2026-12-09T01:07:19.638297+00:00",
+  "blocks": [
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "今年の初め、ある問題が発生しました"
+    },
+    {
+      "type": "paragraph",
+      "text": "PRの作成ペースが処理ペースを上回ってしまっていた。変更点が山積みになっていた。"
+    },
+    {
+      "type": "diagram",
+      "label": "1週間あたりのマージされた変更数は、23週間で12倍以上に増加した",
+      "caption": "<b>図A</b> 2026年6月1日から11月15日までの週ごとの変更の集計。7月27日の週はデータが不完全であるため除外されている。",
+      "svgs": [
+        "<svg aria-hidden=\"true\" class=\"art-diagram-wide\" focusable=\"false\" height=\"280\" id=\"our-prs-weekly-merged\" viewBox=\"0 0 651 280\" width=\"651\" xmlns=\"http://www.w3.org/2000/svg\"><style>#our-prs-weekly-merged text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-weekly-merged .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-weekly-merged .tnum{font-variant-numeric:tabular-nums}</style>\n<rect height=\"17.4\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"6.5\" y=\"232.6\"></rect>\n<rect height=\"14.8\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"33.4\" y=\"235.2\"></rect>\n<rect height=\"15.4\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"60.4\" y=\"234.6\"></rect>\n<rect height=\"20\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"87.4\" y=\"230\"></rect>\n<rect height=\"18.3\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"114.3\" y=\"231.7\"></rect>\n<rect height=\"19.4\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"141.3\" y=\"230.6\"></rect>\n<rect height=\"23.1\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"168.2\" y=\"226.9\"></rect>\n<rect height=\"18.2\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"195.2\" y=\"231.8\"></rect>\n<rect height=\"25.6\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"249.1\" y=\"224.4\"></rect>\n<rect height=\"36.8\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"276.1\" y=\"213.2\"></rect>\n<rect height=\"44.2\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"303\" y=\"205.8\"></rect>\n<rect height=\"56.2\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"330\" y=\"193.8\"></rect>\n<rect height=\"58.3\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"356.9\" y=\"191.7\"></rect>\n<rect height=\"68\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"383.9\" y=\"182\"></rect>\n<rect height=\"70.9\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"410.9\" y=\"179.1\"></rect>\n<rect height=\"85.9\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"437.8\" y=\"164.1\"></rect>\n<rect height=\"102.4\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"464.8\" y=\"147.6\"></rect>\n<rect height=\"112.5\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"491.7\" y=\"137.5\"></rect>\n<rect height=\"128.2\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"518.7\" y=\"121.8\"></rect>\n<rect height=\"149.2\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"545.6\" y=\"100.8\"></rect>\n<rect height=\"131.6\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"572.6\" y=\"118.4\"></rect>\n<rect height=\"170\" style=\"fill:var(--viz-b9)\" width=\"18\" x=\"599.6\" y=\"80\"></rect>\n<rect height=\"218\" style=\"fill:var(--fig-focal)\" width=\"18\" x=\"626.5\" y=\"32\"></rect>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"2\" x2=\"649\" y1=\"250.5\" y2=\"250.5\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"6.5\" y=\"224.6\">3,099</text>\n<text class=\"tnum\" font-size=\"13\" font-weight=\"500\" style=\"fill:var(--ink)\" text-anchor=\"end\" x=\"644.5\" y=\"24\">38,876</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"15.5\" x2=\"15.5\" y1=\"251\" y2=\"255\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" x=\"6.5\" y=\"271\">Jun 1</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"258.1\" x2=\"258.1\" y1=\"251\" y2=\"255\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"258.1\" y=\"271\">Aug 3</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"473.8\" x2=\"473.8\" y1=\"251\" y2=\"255\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"473.8\" y=\"271\">Sep 28</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"635.5\" x2=\"635.5\" y1=\"251\" y2=\"255\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"644.5\" y=\"271\">Nov 9</text>\n</svg>",
+        "<svg aria-hidden=\"true\" class=\"art-diagram-narrow\" focusable=\"false\" height=\"244\" id=\"our-prs-weekly-merged-mobile\" viewBox=\"0 0 323 244\" width=\"323\" xmlns=\"http://www.w3.org/2000/svg\"><style>#our-prs-weekly-merged-mobile text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-weekly-merged-mobile .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-weekly-merged-mobile .tnum{font-variant-numeric:tabular-nums}</style>\n<rect height=\"14.2\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"4.1\" y=\"199.8\"></rect>\n<rect height=\"12\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"17.4\" y=\"202\"></rect>\n<rect height=\"12.6\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"30.7\" y=\"201.4\"></rect>\n<rect height=\"16.3\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"44\" y=\"197.7\"></rect>\n<rect height=\"14.9\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"57.3\" y=\"199.1\"></rect>\n<rect height=\"15.8\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"70.6\" y=\"198.2\"></rect>\n<rect height=\"18.8\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"83.9\" y=\"195.2\"></rect>\n<rect height=\"14.9\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"97.2\" y=\"199.1\"></rect>\n<rect height=\"20.9\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"123.8\" y=\"193.1\"></rect>\n<rect height=\"30.1\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"137.1\" y=\"183.9\"></rect>\n<rect height=\"36.1\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"150.4\" y=\"177.9\"></rect>\n<rect height=\"45.9\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"163.6\" y=\"168.1\"></rect>\n<rect height=\"47.6\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"176.9\" y=\"166.4\"></rect>\n<rect height=\"55.5\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"190.2\" y=\"158.5\"></rect>\n<rect height=\"57.9\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"203.5\" y=\"156.1\"></rect>\n<rect height=\"70.2\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"216.8\" y=\"143.8\"></rect>\n<rect height=\"83.6\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"230.1\" y=\"130.4\"></rect>\n<rect height=\"91.8\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"243.4\" y=\"122.2\"></rect>\n<rect height=\"104.7\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"256.7\" y=\"109.3\"></rect>\n<rect height=\"121.8\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"270\" y=\"92.2\"></rect>\n<rect height=\"107.5\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"283.3\" y=\"106.5\"></rect>\n<rect height=\"138.8\" style=\"fill:var(--viz-b9)\" width=\"9\" x=\"296.6\" y=\"75.2\"></rect>\n<rect height=\"178\" style=\"fill:var(--fig-focal)\" width=\"9\" x=\"309.9\" y=\"36\"></rect>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"2\" x2=\"321\" y1=\"214.5\" y2=\"214.5\"></line>\n<text class=\"tnum\" font-size=\"14\" style=\"fill:var(--ink-2)\" x=\"4.1\" y=\"191.8\">3,099</text>\n<text class=\"tnum\" font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" text-anchor=\"end\" x=\"318.9\" y=\"28\">38,876</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"8.6\" x2=\"8.6\" y1=\"215\" y2=\"219\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" x=\"4.1\" y=\"235\">Jun 1</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"128.3\" x2=\"128.3\" y1=\"215\" y2=\"219\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"128.3\" y=\"235\">Aug 3</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"234.6\" x2=\"234.6\" y1=\"215\" y2=\"219\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"234.6\" y=\"235\">Sep 28</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"314.4\" x2=\"314.4\" y1=\"215\" y2=\"219\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"318.9\" y=\"235\">Nov 9</text>\n</svg>"
+      ],
+      "description": "Bar chart of merged changes per week across the web and desktop, mobile and CLI repos, from the week of June 1 to the week of November 9, 2026. The weeks of June and July stay between about 2,600 and 4,100. From August the bars climb almost every week, from 4,558 to 30,323 in the week of November 2, and the last bar, the week of November 9, is 38,876, up from 3,099 in the first week. The week of July 27 has no bar."
+    },
+    {
+      "type": "paragraph",
+      "text": "この課題に対処するために、人々は次の2つのパターンのいずれかをとっていることがわかりました："
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "<strong>一部のチームでは、互いの変更内容に承認スタンプを押し合うようになりました。</strong>Slackには承認用チャンネルがあり、そこでメンバーはPRを投稿し、互いの承認を解除し合っていました。",
+          "children": []
+        },
+        {
+          "text": "<strong>他のチームはレビューの段階で線引きを守っていた</strong>。数週間分の作業が滞っており、その状態は長くは続かなかった。",
+          "children": []
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "これはAnthropicに限った問題ではありません。AIによるコードレビューを導入している場合でも、当社の顧客はこの問題に直面しています。"
+    },
+    {
+      "type": "paragraph",
+      "text": "<a href=\"https://fion.ac/jellyfish.pdf\">ハーバード大学が655社を対象に行った調査</a>によると、コーディングエージェントの導入によりプルリクエストの数は増加した一方で、提出から承認までの所要時間は長くなったことが判明した。また、これらの企業の79％は、すでにAIによるコードレビューツールを導入していた。"
+    },
+    {
+      "type": "paragraph",
+      "text": "私の経験上、AIレビューツールを導入するだけでは不十分です。変更のたびに人が承認しなければならないのであれば、やはり人間の対応がボトルネックになってしまいます。"
+    },
+    {
+      "type": "paragraph",
+      "text": "Claude CodeおよびClaudeアプリのPRは、およそ45日ごとに倍増していました。このペースでは、人間がすべてを確認する方式では到底追いつくことができません。"
+    },
+    {
+      "type": "paragraph",
+      "text": "10月には、<a href=\"https://claude.dev/blog/solving-code-review-at-anthropic/\">Claude Codeチームがどのようにコードレビューを行っているか</a>をご紹介しました。今回はその続編として、どの変更に人の目が必要か、何がうまくいったか、何がうまくいかなかったかについてお伝えします。"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "PR承認の設定を調整可能にする"
+    },
+    {
+      "type": "paragraph",
+      "text": "まず私たちが求めていたのは、PRの承認ポリシーを自動的に管理する方法でした。"
+    },
+    {
+      "type": "paragraph",
+      "text": "変更のたびに人間が確認するというのは、持続可能な方法ではありませんでした。しかし、人間がコードを一切確認しないという段階には、まだ至っていないとも感じていました。結果がどうなるか不安でした。この変更は、信頼性にどのような影響を与えるのでしょうか？製品の品質には？ユーザーの満足度には？パフォーマンスには？"
+    },
+    {
+      "type": "paragraph",
+      "text": "以前、私たちはGitHubのワークフローやボットをいくつか構築しており、それぞれがプルリクエスト（PR）の異なる側面を扱っていました。しかし、それらが相互に連携しているために、エンジニアが状況を把握しづらくなり、中央のDevExチームもどの領域に注力すべきか判断しづらくなっていることに気づきました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "そこで、柔軟性があり、ノイズの中から有用な情報を取り出せるような方針が必要だったのです。"
+    },
+    {
+      "type": "paragraph",
+      "text": "その結果、私たちが開発したのが「<a href=\"https://claude.com/product/claude-ship\">Claude Approvals</a>」で、現在はベータ版として提供されています。これは、変更が行われるたびに特定のチェックを実行し、誰がそれを承認すべきかを定義する決定論的なシステムです。承認には、人間による承認、コードレビュー、あるいは私たちが重要視するその他のシグナルなどが含まれます。"
+    },
+    {
+      "type": "paragraph",
+      "text": "重要な点は、その細かさにあります。「このファイルは機密情報である」と単に言うのではなく、このファイルに対してどのような変更が許可されているかについて具体的に議論することができます。私たちは、特定の変更を検出するための分類器を構築し、その上に承認ポリシーを適用しました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "この件に関して、初期段階でよく発生していた問題の一つは、同じプルリクエストが何度も審査を繰り返すことで、その結果、ある担当者が同じプルリクエストを何度も承認しなければならなくなってしまうことでした。"
+    },
+    {
+      "type": "paragraph",
+      "text": "そこで、仕組みをシンプルにしました。「Claude Approvals」は、プッシュのたびに無条件に再承認を求めるのではなく、プルリクエストの意図や構成が、再承認を必要とするほど大きく変更されたかどうかを自動的に検知できるようになりました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "これにより、当社のエンジニアの働きやすさが大幅に向上しました。プルリクエストを承認し、希望する変更点をコメントとして残しておけば、その後の変更がコメントの範囲内にとどまり、リスクや範囲の拡大を招かない限り、改めて確認することなく、そのプルリクエストがマージされることを信頼できます。"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "結果から安全な変更を見極める"
+    },
+    {
+      "type": "paragraph",
+      "text": "その体制が整った後、私たちは、どのような変更が安全で、どのような変更が安全でないかを特定しようと試み始めました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "当初はコードレビューのコメントを調査しました。しかし、コードレビューのコメントは主観的なものである可能性があるため、有用とはなりませんでした。また、一貫性がなかったり網羅的でない傾向があるため、それらを基に評価モデルを構築するのは困難です。"
+    },
+    {
+      "type": "paragraph",
+      "text": "そこで私たちは、代わりに「成果」、つまりユーザーに影響を与えた問題に注目しました。これの優れた点は、通常、信頼できる情報源が1つだけであることです。変更が安全だったかどうかを判断することができます。"
+    },
+    {
+      "type": "paragraph",
+      "text": "そこで、過去12か月間のすべての活動を振り返り、以下の情報を収集しました："
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "<strong>インシデント。</strong>ユーザーに影響を与えたすべてのインシデントについて、その原因となった変更まで追跡しています。",
+          "children": []
+        },
+        {
+          "text": "<strong>注目トピック。</strong>GitHub上でユーザーが報告した内容のうち、トレンド入りした、あるいは複数のユーザーから反応があったもの。",
+          "children": []
+        },
+        {
+          "text": "<strong>元に戻す。</strong>すべて。",
+          "children": []
+        },
+        {
+          "text": "<strong>修正フォワード。</strong>私たちが導入してしまった回帰問題を修正した変更点。",
+          "children": []
+        },
+        {
+          "text": "<strong>アプリ固有のシグナル。</strong>Claude Code CLI については、カナリアリリースを導入しています。カナリアを安定版に昇格させられなかった場合は、その都度、それをデータポイントとして捉え、昇格を阻んだ変更点を検証しました。",
+          "children": []
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "このデータセットが揃ったところで、パイプラインが適切な項目を検出できているかどうかを検証するための評価ツールの構築を開始しました。"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "コードレビューにおいて、「グリーン」に意味を持たせるには"
+    },
+    {
+      "type": "paragraph",
+      "text": "評価セットを手にした私たちは、コードレビューによってこうした問題の大部分を検出できるようにしたかったのです。プルリクエスト（PR）が「グリーン」と表示されていれば、そのPRにバグがない可能性が高いと確信できるようにしたかったのです。"
+    },
+    {
+      "type": "paragraph",
+      "text": "そこで、そのデータセットを用いて<a href=\"https://claude.com/product/code-review\">「Code Review</a>」を構築し、最適化を行いました。また、他の公開データセットも作成し、業界で利用可能なベンチマークに対してテストを実施しました。9月末までに、「Code Review」は評価テストにおいて、実際のインシデントの80％近くを検出できるようになりました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "もうひとつ取り組んだのは、プルリクエストがマージされるまでに、何回レビューや修正のサイクルを経るべきかという点です。この件にはかなりの時間を費やしましたが、<a href=\"https://claude.dev/blog/solving-code-review-at-anthropic/\">10月の投稿</a>でその多くについて触れています。"
+    },
+    {
+      "type": "paragraph",
+      "text": "これは双方向の取り組みでした。Claudeが最初から正しく処理できるよう、期待する内容をより明確に示すようコーディング基準を変更するとともに、レビューツールを最適化して、コメントの数を減らしつつ、より有益なコメントが得られるようにしました。"
+    },
+    {
+      "type": "diagram",
+      "label": "レビューのラウンド数およびPRごとの完了までの所要時間",
+      "caption": "<b>図B：</b>週ごとの、マージされたプルリクエスト（PR）1件あたりのレビューラウンド数の95パーセンタイル、およびPRの開設からマージまでの所要時間の中央値。Webおよびデスクトップ、モバイル、CLIのリポジトリ、2026年7月6日から11月8日まで。7月27日の週のデータは補間値である。",
+      "svgs": [
+        "<svg aria-hidden=\"true\" class=\"art-diagram-wide\" focusable=\"false\" height=\"342\" id=\"our-prs-review-rounds\" viewBox=\"0 0 651 342\" width=\"651\" xmlns=\"http://www.w3.org/2000/svg\"><style>#our-prs-review-rounds text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-review-rounds .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-review-rounds .tnum{font-variant-numeric:tabular-nums}</style>\n<path d=\"M0 9.5 L22 9.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<circle cx=\"11\" cy=\"9.5\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"30\" y=\"14\">95th percentile rounds</text>\n<path d=\"M200 9.5 L222 9.5\" fill=\"none\" stroke-dasharray=\"5 3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--viz-m1)\"></path>\n<circle cx=\"211\" cy=\"9.5\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"230\" y=\"14\">median time to land (hours, right)</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"46\" x2=\"593\" y1=\"284.5\" y2=\"284.5\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"40\" y=\"288\">0</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" x=\"599\" y=\"288\">0 h</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line-soft)\" x1=\"46\" x2=\"593\" y1=\"204\" y2=\"204\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"40\" y=\"208\">6</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" x=\"599\" y=\"208\">10 h</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line-soft)\" x1=\"46\" x2=\"593\" y1=\"124\" y2=\"124\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"40\" y=\"128\">12</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" x=\"599\" y=\"128\">20 h</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line-soft)\" x1=\"46\" x2=\"593\" y1=\"44\" y2=\"44\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"40\" y=\"48\">18</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" x=\"599\" y=\"48\">30 h</text>\n<text font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" transform=\"translate(9 164) rotate(-90)\">Review rounds, 95th percentile</text>\n<text font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" transform=\"translate(637 164) rotate(90)\">Median time to land, hours</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"52\" x2=\"52\" y1=\"285\" y2=\"289\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"52\" y=\"305\">Jul 6</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"209.4\" x2=\"209.4\" y1=\"285\" y2=\"289\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"209.4\" y=\"305\">Aug 10</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"398.2\" x2=\"398.2\" y1=\"285\" y2=\"289\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"398.2\" y=\"305\">Sep 21</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"587\" x2=\"587\" y1=\"285\" y2=\"289\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"587\" y=\"305\">Nov 2</text>\n<text font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"319.5\" y=\"334\">Week starting, 2026</text>\n<g class=\"series\">\n<path d=\"M52 186.6 L83.5 214.4 L114.9 196.2 L177.9 193.7 L209.4 178 L240.8 174.6 L272.3 214.3 L303.8 191.6 L335.2 215.6 L366.7 214.2 L398.2 227.8 L429.6 229.8 L461.1 241 L492.6 227.6 L524.1 229.9 L555.5 227.7 L587 238.2\" fill=\"none\" stroke-dasharray=\"5 3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--viz-m1)\"></path>\n<circle cx=\"52\" cy=\"186.6\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"83.5\" cy=\"214.4\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"114.9\" cy=\"196.2\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"177.9\" cy=\"193.7\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"209.4\" cy=\"178\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"240.8\" cy=\"174.6\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"272.3\" cy=\"214.3\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"303.8\" cy=\"191.6\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"335.2\" cy=\"215.6\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"366.7\" cy=\"214.2\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"398.2\" cy=\"227.8\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"429.6\" cy=\"229.8\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"461.1\" cy=\"241\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"492.6\" cy=\"227.6\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"524.1\" cy=\"229.9\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"555.5\" cy=\"227.7\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"587\" cy=\"238.2\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n</g>\n<g class=\"series\">\n<path d=\"M52 137.3 L83.5 124 L114.9 97.3 L177.9 124 L209.4 97.3 L240.8 84 L272.3 70.7 L303.8 110.7 L335.2 137.3 L366.7 150.7 L398.2 177.3 L429.6 190.7 L461.1 204 L492.6 190.7 L524.1 177.3 L555.5 177.3 L587 190.7\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<circle cx=\"52\" cy=\"137.3\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"83.5\" cy=\"124\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"114.9\" cy=\"97.3\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"177.9\" cy=\"124\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"209.4\" cy=\"97.3\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"240.8\" cy=\"84\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"272.3\" cy=\"70.7\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"303.8\" cy=\"110.7\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"335.2\" cy=\"137.3\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"366.7\" cy=\"150.7\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"398.2\" cy=\"177.3\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"429.6\" cy=\"190.7\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"461.1\" cy=\"204\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"492.6\" cy=\"190.7\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"524.1\" cy=\"177.3\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"555.5\" cy=\"177.3\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"587\" cy=\"190.7\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n</g>\n</svg>",
+        "<svg aria-hidden=\"true\" class=\"art-diagram-narrow\" focusable=\"false\" height=\"340\" id=\"our-prs-review-rounds-mobile\" viewBox=\"0 0 323 340\" width=\"323\" xmlns=\"http://www.w3.org/2000/svg\"><style>#our-prs-review-rounds-mobile text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-review-rounds-mobile .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-review-rounds-mobile .tnum{font-variant-numeric:tabular-nums}</style>\n<path d=\"M0 9.5 L22 9.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<circle cx=\"11\" cy=\"9.5\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"30\" y=\"14\">95th percentile rounds</text>\n<path d=\"M0 31.5 L22 31.5\" fill=\"none\" stroke-dasharray=\"5 3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--viz-m1)\"></path>\n<circle cx=\"11\" cy=\"31.5\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"30\" y=\"36\">median time to land (hours, right)</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"46\" x2=\"265\" y1=\"282.5\" y2=\"282.5\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"40\" y=\"286\">0</text>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" x=\"271\" y=\"286\">0 h</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line-soft)\" x1=\"46\" x2=\"265\" y1=\"208.7\" y2=\"208.7\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"40\" y=\"212.7\">6</text>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" x=\"271\" y=\"212.7\">10 h</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line-soft)\" x1=\"46\" x2=\"265\" y1=\"135.3\" y2=\"135.3\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"40\" y=\"139.3\">12</text>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" x=\"271\" y=\"139.3\">20 h</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line-soft)\" x1=\"46\" x2=\"265\" y1=\"62\" y2=\"62\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"40\" y=\"66\">18</text>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" x=\"271\" y=\"66\">30 h</text>\n<text font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" transform=\"translate(10 172) rotate(-90)\">Review rounds, 95th percentile</text>\n<text font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" transform=\"translate(309 172) rotate(90)\">Median time to land, hours</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"52\" x2=\"52\" y1=\"283\" y2=\"287\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"52\" y=\"303\">Jul 6</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"112.9\" x2=\"112.9\" y1=\"283\" y2=\"287\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"112.9\" y=\"303\">Aug 10</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"185.9\" x2=\"185.9\" y1=\"283\" y2=\"287\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"185.9\" y=\"303\">Sep 21</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"259\" x2=\"259\" y1=\"283\" y2=\"287\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"259\" y=\"303\">Nov 2</text>\n<text font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"155.5\" y=\"332\">Week starting, 2026</text>\n<g class=\"series\">\n<path d=\"M52 192.8 L64.2 218.2 L76.4 201.5 L100.7 199.2 L112.9 184.8 L125.1 181.8 L137.2 218.1 L149.4 197.3 L161.6 219.3 L173.8 218.1 L185.9 230.5 L198.1 232.3 L210.3 242.6 L222.5 230.3 L234.6 232.4 L246.8 230.4 L259 240\" fill=\"none\" stroke-dasharray=\"5 3\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--viz-m1)\"></path>\n<circle cx=\"52\" cy=\"192.8\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"64.2\" cy=\"218.2\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"76.4\" cy=\"201.5\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"100.7\" cy=\"199.2\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"112.9\" cy=\"184.8\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"125.1\" cy=\"181.8\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"137.2\" cy=\"218.1\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"149.4\" cy=\"197.3\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"161.6\" cy=\"219.3\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"173.8\" cy=\"218.1\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"185.9\" cy=\"230.5\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"198.1\" cy=\"232.3\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"210.3\" cy=\"242.6\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"222.5\" cy=\"230.3\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"234.6\" cy=\"232.4\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"246.8\" cy=\"230.4\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n<circle cx=\"259\" cy=\"240\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--viz-m1);stroke:var(--bg)\"></circle>\n</g>\n<g class=\"series\">\n<path d=\"M52 147.6 L64.2 135.3 L76.4 110.9 L100.7 135.3 L112.9 110.9 L125.1 98.7 L137.2 86.4 L149.4 123.1 L161.6 147.6 L173.8 159.8 L185.9 184.2 L198.1 196.4 L210.3 208.7 L222.5 196.4 L234.6 184.2 L246.8 184.2 L259 196.4\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<circle cx=\"52\" cy=\"147.6\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"64.2\" cy=\"135.3\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"76.4\" cy=\"110.9\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"100.7\" cy=\"135.3\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"112.9\" cy=\"110.9\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"125.1\" cy=\"98.7\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"137.2\" cy=\"86.4\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"149.4\" cy=\"123.1\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"161.6\" cy=\"147.6\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"173.8\" cy=\"159.8\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"185.9\" cy=\"184.2\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"198.1\" cy=\"196.4\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"210.3\" cy=\"208.7\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"222.5\" cy=\"196.4\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"234.6\" cy=\"184.2\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"246.8\" cy=\"184.2\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"259\" cy=\"196.4\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n</g>\n</svg>"
+      ],
+      "description": "Line chart by week from July 6 to November 2, 2026, with two axes. The solid line, 95th percentile review rounds per merged PR on the left axis, starts at 11, rises to a peak of 16 in the week of August 24, then falls to between 6 and 8 from late September on, ending at 7. The dashed line, median time to land in hours on the right axis, runs between about 9 and 14 hours through August and falls to between about 5 and 7 hours from late September, ending at 5.7 hours."
+    },
+    {
+      "type": "paragraph",
+      "text": "レビュー担当者に加えられた変更は、製品の一部です。例えば、コードレビューでは、デフォルトで下書きはスキップされます。また、特定のパターンのすべての出現箇所ではなく、そのパターン自体に対してフィードバックが提供されます。 また、コードレビューでは、些細な問題や既存の問題ではなく、重要な問題に焦点を当てるようにしました。さらに、後のラウンドでは、すでにクローズされた指摘を再オープンすることなく、新しい変更点に焦点を当てます。"
+    },
+    {
+      "type": "paragraph",
+      "text": "イテレーションの回数が減ったことで、エンジニアはPRを逐一管理したり、何がボトルネックになっているかを頻繁に確認したりする必要がなくなりました。結果として、PRがマージされるまでの待ち時間が短縮されました。"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "人的レビューが必要なものを判断する"
+    },
+    {
+      "type": "diagram",
+      "label": "PRがマージされ、関与者が1人以下のもの",
+      "caption": "<b>図C：</b>Web、デスクトップ、モバイル、CLIのリポジトリ、2026年6月29日から11月8日まで。 1日あたりのPR数は概算です。「1人以下」とは、作成者1名に加え、最終コミットを承認したすべてのユーザーを含みます。7月27日の週のデータは補間値です。CLIは11月4日にWebおよびデスクトップリポジトリに移行しました。このデータは、変更が別のコードホストへ移行し始める前に終了しており、そのホストではApprovalsが実行されません。",
+      "svgs": [
+        "<svg aria-hidden=\"true\" class=\"art-diagram-wide\" focusable=\"false\" height=\"342\" id=\"our-prs-human-share\" viewBox=\"0 0 651 342\" width=\"651\" xmlns=\"http://www.w3.org/2000/svg\"><style>#our-prs-human-share text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-human-share .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-human-share .tnum{font-variant-numeric:tabular-nums}</style>\n<path d=\"M0 9.5 L22 9.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<circle cx=\"11\" cy=\"9.5\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"30\" y=\"14\">one human or fewer</text>\n<path d=\"M180 9.5 L202 9.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--viz-b9)\"></path>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"210\" y=\"14\">PRs merged a day</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"58\" x2=\"593\" y1=\"284.5\" y2=\"284.5\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"52\" y=\"288\">0%</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" x=\"599\" y=\"288\">0</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line-soft)\" x1=\"58\" x2=\"593\" y1=\"224\" y2=\"224\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"52\" y=\"228\">25%</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" x=\"599\" y=\"228\">1.5K</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line-soft)\" x1=\"58\" x2=\"593\" y1=\"164\" y2=\"164\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"52\" y=\"168\">50%</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" x=\"599\" y=\"168\">3K</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line-soft)\" x1=\"58\" x2=\"593\" y1=\"104\" y2=\"104\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"52\" y=\"108\">75%</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" x=\"599\" y=\"108\">4.5K</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line-soft)\" x1=\"58\" x2=\"593\" y1=\"44\" y2=\"44\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"52\" y=\"48\">100%</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" x=\"599\" y=\"48\">6K</text>\n<text font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" transform=\"translate(9 164) rotate(-90)\">Share with one human or fewer</text>\n<text font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" transform=\"translate(637 164) rotate(90)\">PRs merged a day</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"64\" x2=\"64\" y1=\"285\" y2=\"289\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"64\" y=\"305\">Jun 29</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"230.4\" x2=\"230.4\" y1=\"285\" y2=\"289\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"230.4\" y=\"305\">Aug 10</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"396.8\" x2=\"396.8\" y1=\"285\" y2=\"289\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"396.8\" y=\"305\">Sep 21</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"587\" x2=\"587\" y1=\"285\" y2=\"289\"></line>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"587\" y=\"305\">Nov 8</text>\n<text font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"325.5\" y=\"334\">Day, 2026</text>\n<g class=\"series\">\n<path d=\"M64 260.3 L68 259 L71.9 257 L75.9 260.3 L79.8 274 L83.8 278.2 L87.8 273.2 L91.7 262.2 L95.7 259.7 L99.7 259.9 L103.6 261.3 L107.6 267.1 L111.5 273.1 L115.5 271.2 L119.5 260.8 L123.4 255.4 L127.4 255.2 L131.4 256.8 L135.3 258.3 L139.3 272.3 L143.2 269.2 L147.2 261.9 L151.2 253.1 L155.1 258.4 L159.1 263.8 L163.1 268.2 L167 277.1 L171 279.8 L202.7 266 L206.6 256.8 L210.6 253.7 L214.6 265.4 L218.5 246.5 L222.5 259.4 L226.4 262 L230.4 253.1 L234.4 239.7 L238.3 240.4 L242.3 242.4 L246.3 230.2 L250.2 258.1 L254.2 266.2 L258.1 252.5 L262.1 232.6 L266.1 231.4 L270 218.7 L274 225 L278 255.2 L281.9 262.7 L285.9 233.7 L289.8 218.2 L293.8 215.9 L297.8 208.4 L301.7 217.8 L305.7 251.9 L309.7 260.5 L313.6 232 L317.6 229 L321.5 201.3 L325.5 210.8 L329.5 213.1 L333.4 252.2 L337.4 268.1 L341.3 245.8 L345.3 215.1 L349.3 199.1 L353.2 187.3 L357.2 202.2 L361.2 244.8 L365.1 254.3 L369.1 213.3 L373 193.8 L377 203.3 L381 205.2 L384.9 208.5 L388.9 255.1 L392.9 245.7 L396.8 204.9 L400.8 200.4 L404.7 188.5 L408.7 178.3 L412.7 183.4 L416.6 230 L420.6 223.9 L424.6 179.3 L428.5 158.1 L432.5 151.4 L436.4 172.8 L440.4 176.4 L444.4 218.9 L448.3 209.7 L452.3 174.6 L456.2 133.6 L460.2 122.4 L464.2 139 L468.1 157.6 L472.1 218.4 L476.1 249.6 L480 205 L484 149.1 L487.9 110.4 L491.9 102 L495.9 120 L499.8 208.9 L503.8 187.8 L507.8 127.5 L511.7 105.7 L515.7 118.2 L519.6 79.5 L523.6 99.4 L527.6 185.9 L531.5 225.1 L535.5 129.1 L539.5 139.6 L543.4 153.8 L547.4 105.6 L551.3 125.2 L555.3 192.6 L559.3 222.6 L563.2 132.6 L567.2 78.9 L571.2 118 L575.1 103.9 L579.1 87.5 L583 144.6 L587 121.1\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--viz-b9)\"></path>\n</g>\n<g class=\"series\">\n<path d=\"M75.9 135.4 L103.6 132.1 L131.4 129.1 L159.1 138.5 L214.6 116 L242.3 115 L270 122.5 L297.8 111.4 L325.5 96.6 L353.2 89.9 L381 97.4 L408.7 75.1 L436.4 63.9 L464.2 58.8 L491.9 58.4 L519.6 58.3 L547.4 57.5 L575.1 53.9\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<circle cx=\"75.9\" cy=\"135.4\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"103.6\" cy=\"132.1\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"131.4\" cy=\"129.1\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"159.1\" cy=\"138.5\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"214.6\" cy=\"116\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"242.3\" cy=\"115\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"270\" cy=\"122.5\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"297.8\" cy=\"111.4\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"325.5\" cy=\"96.6\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"353.2\" cy=\"89.9\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"381\" cy=\"97.4\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"408.7\" cy=\"75.1\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"436.4\" cy=\"63.9\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"464.2\" cy=\"58.8\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"491.9\" cy=\"58.4\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"519.6\" cy=\"58.3\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"547.4\" cy=\"57.5\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"575.1\" cy=\"53.9\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n</g>\n</svg>",
+        "<svg aria-hidden=\"true\" class=\"art-diagram-narrow\" focusable=\"false\" height=\"340\" id=\"our-prs-human-share-mobile\" viewBox=\"0 0 323 340\" width=\"323\" xmlns=\"http://www.w3.org/2000/svg\"><style>#our-prs-human-share-mobile text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-human-share-mobile .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-human-share-mobile .tnum{font-variant-numeric:tabular-nums}</style>\n<path d=\"M0 9.5 L22 9.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<circle cx=\"11\" cy=\"9.5\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"30\" y=\"14\">one human or fewer</text>\n<path d=\"M0 31.5 L22 31.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--viz-b9)\"></path>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"30\" y=\"36\">PRs merged a day</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"58\" x2=\"265\" y1=\"282.5\" y2=\"282.5\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"52\" y=\"286\">0%</text>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" x=\"271\" y=\"286\">0</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line-soft)\" x1=\"58\" x2=\"265\" y1=\"227\" y2=\"227\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"52\" y=\"231\">25%</text>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" x=\"271\" y=\"231\">1.5K</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line-soft)\" x1=\"58\" x2=\"265\" y1=\"172\" y2=\"172\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"52\" y=\"176\">50%</text>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" x=\"271\" y=\"176\">3K</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line-soft)\" x1=\"58\" x2=\"265\" y1=\"117\" y2=\"117\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"52\" y=\"121\">75%</text>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" x=\"271\" y=\"121\">4.5K</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line-soft)\" x1=\"58\" x2=\"265\" y1=\"62\" y2=\"62\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"end\" x=\"52\" y=\"66\">100%</text>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" x=\"271\" y=\"66\">6K</text>\n<text font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" transform=\"translate(10 172) rotate(-90)\">Share with one human or fewer</text>\n<text font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" transform=\"translate(309 172) rotate(90)\">PRs merged a day</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"64\" x2=\"64\" y1=\"283\" y2=\"287\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"64\" y=\"303\">Jun 29</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"126\" x2=\"126\" y1=\"283\" y2=\"287\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"126\" y=\"303\">Aug 10</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"188.1\" x2=\"188.1\" y1=\"283\" y2=\"287\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"188.1\" y=\"303\">Sep 21</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"259\" x2=\"259\" y1=\"283\" y2=\"287\"></line>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"259\" y=\"303\">Nov 8</text>\n<text font-size=\"13\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"161.5\" y=\"332\">Day, 2026</text>\n<g class=\"series\">\n<path d=\"M64 260.3 L65.5 259.1 L67 257.2 L68.4 260.3 L69.9 272.8 L71.4 276.6 L72.9 272.1 L74.3 262.1 L75.8 259.7 L77.3 259.9 L78.8 261.2 L80.2 266.5 L81.7 272 L83.2 270.3 L84.7 260.8 L86.2 255.8 L87.6 255.6 L89.1 257 L90.6 258.5 L92.1 271.3 L93.5 268.4 L95 261.7 L96.5 253.7 L98 258.6 L99.5 263.4 L100.9 267.5 L102.4 275.7 L103.9 278.1 L115.7 265.5 L117.2 257 L118.7 254.2 L120.1 265 L121.6 247.6 L123.1 259.4 L124.6 261.9 L126 253.7 L127.5 241.4 L129 242.1 L130.5 243.8 L132 232.7 L133.4 258.2 L134.9 265.7 L136.4 253.1 L137.9 234.8 L139.3 233.8 L140.8 222.1 L142.3 228 L143.8 255.6 L145.2 262.5 L146.7 235.9 L148.2 221.7 L149.7 219.6 L151.2 212.7 L152.6 221.4 L154.1 252.6 L155.6 260.5 L157.1 234.3 L158.5 231.6 L160 206.2 L161.5 214.9 L163 217 L164.5 252.8 L165.9 267.4 L167.4 246.9 L168.9 218.9 L170.4 204.2 L171.8 193.4 L173.3 207 L174.8 246.1 L176.3 254.8 L177.8 217.2 L179.2 199.4 L180.7 208 L182.2 209.8 L183.7 212.8 L185.1 255.5 L186.6 246.9 L188.1 209.5 L189.6 205.4 L191 194.4 L192.5 185.1 L194 189.8 L195.5 232.5 L197 226.9 L198.4 186 L199.9 166.6 L201.4 160.5 L202.9 180.1 L204.3 183.3 L205.8 222.3 L207.3 213.9 L208.8 181.7 L210.2 144.2 L211.7 133.9 L213.2 149.1 L214.7 166.1 L216.2 221.9 L217.6 250.5 L219.1 209.6 L220.6 158.3 L222.1 122.8 L223.5 115.2 L225 131.7 L226.5 213.1 L228 193.8 L229.5 138.6 L230.9 118.5 L232.4 130 L233.9 94.6 L235.4 112.8 L236.8 192.1 L238.3 228 L239.8 140 L241.3 149.6 L242.8 162.7 L244.2 118.4 L245.7 136.5 L247.2 198.3 L248.7 225.7 L250.1 143.3 L251.6 94 L253.1 129.8 L254.6 116.9 L256 101.9 L257.5 154.2 L259 132.7\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--viz-b9)\"></path>\n</g>\n<g class=\"series\">\n<path d=\"M68.4 145.7 L78.8 142.7 L89.1 140 L99.5 148.7 L120.1 128 L130.5 127.1 L140.8 134 L151.2 123.7 L161.5 110.2 L171.8 104 L182.2 111 L192.5 90.5 L202.9 80.2 L213.2 75.5 L223.5 75.2 L233.9 75.1 L244.2 74.3 L254.6 71.1\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<circle cx=\"68.4\" cy=\"145.7\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"78.8\" cy=\"142.7\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"89.1\" cy=\"140\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"99.5\" cy=\"148.7\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"120.1\" cy=\"128\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"130.5\" cy=\"127.1\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"140.8\" cy=\"134\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"151.2\" cy=\"123.7\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"161.5\" cy=\"110.2\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"171.8\" cy=\"104\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"182.2\" cy=\"111\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"192.5\" cy=\"90.5\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"202.9\" cy=\"80.2\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"213.2\" cy=\"75.5\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"223.5\" cy=\"75.2\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"233.9\" cy=\"75.1\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"244.2\" cy=\"74.3\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n<circle cx=\"254.6\" cy=\"71.1\" r=\"3.5\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--bg)\"></circle>\n</g>\n</svg>"
+      ],
+      "description": "Line chart from June 29 to November 8, 2026, with two axes. The line with dots, on the left axis, is the weekly share of merged PRs that went in with one human or fewer: 61.9% in the week of June 29, around 60 to 72% through August, then rising to 87.1% in the week of September 21 and 95.9% in the week of November 2. The line without dots, on the right axis, is PRs merged a day, with a weekday and weekend sawtooth: about 600 on weekdays in early July, rising to between about 3,800 and 5,100 on weekdays in November."
+    },
+    {
+      "type": "paragraph",
+      "text": "コードレビューが有効な構成要素であると確信できる指標が得られた後、次の疑問はこうでした。「追加の人手による確認なしに、どの変更を安全にマージできるか、そしてどの変更はそうではないのか？」"
+    },
+    {
+      "type": "paragraph",
+      "text": "留意すべき背景として、変更内容に対して<a href=\"https://code.claude.com/docs/en/claude-security\">追加のセキュリティスキャン</a>を実施しており、これにより、通常のバグ検出ツールでは通常検出されない、より根本的な問題の一部を捕捉しています。また、変更に伴うリスクや影響の範囲を特定するための一連の分類アルゴリズムも構築しました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "最初の試みは複雑すぎました。 私たちは多要素型の決定木を採用していました。これは、どのファイルにリスクがあるか、一般的なリスク分析、変更内容そのもの、変更の規模などを検討し、これらすべてを基に判断を下そうとするものでした。リコール率は問題ありませんでした。問題はプレシジョンにあり、安全な変更を問題としてフラグ付けしすぎていたのです。基準が厳しすぎたのです。"
+    },
+    {
+      "type": "paragraph",
+      "text": "興味深いことに、最も効果的だったのは、はるかにシンプルな解決策でした。私たちは自社のシステムについて、どのような製品なのか、リスクがどこにあるのか、そして修正コストが高いと思われる箇所はどこなのかを説明します。そして、分類器を用いて、この変更に追加の人手による介入が必要かどうかを判断するために、モデルに判断を仰ぎました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "過去のデータを用いて分類器を調整・テストし、その際にテスト用データセットを別途確保していたため、本番環境でこれらの機能を有効化する前に、十分な確信を持てました。昨年のプルリクエストに対して同じ分類器を実行したところ、その出力結果は、本番環境での挙動を的確に示す指標となりました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "これにより、変更を「リスクの高いもの」と「リスクの低いもの」の2つのグループに分けることができました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "リスクの低い案件については、当社のシグナルを頼りにしました。シグナルが「緑」の場合、変更は「1人の人間による確認」を経て反映されます。つまり、たった1人の担当者が確認したということです。 通常、その担当者は、そもそもClaudeにその変更の構築を指示した人物です。すべてのシグナルが緑色になったら、担当者はコードを確認し、マージしても安全であると判断した上で、「マージ」をクリックします。"
+    },
+    {
+      "type": "paragraph",
+      "text": "コードの他の部分はそのまま残したので、変更を行うには2人の人間の関与が必要となります。"
+    },
+    {
+      "type": "heading",
+      "level": 2,
+      "text": "1から0へ"
+    },
+    {
+      "type": "paragraph",
+      "text": "次のステップは、コードの大部分について、レビューにおける人的承認をゼロに減らすにはどうすればよいか、ということでした。そこで、どこで人的承認が必要とされていたのか、そしてその理由は何かを調査し始めました。なぜ、こうしたリスクレベルが設定されていたのでしょうか？"
+    },
+    {
+      "type": "paragraph",
+      "text": "その中には納得できる部分もあった。影響の範囲が広いため、避けられないリスクも存在する。具体的には、請求処理、ユーザーデータの取り扱い、セキュリティ、ログイン、認証情報の管理などに関わるあらゆる事項だ。"
+    },
+    {
+      "type": "paragraph",
+      "text": "また、その一部はコンプライアンス上の理由によるものです。多くのお客様と同様、当社にも遵守すべき業界規制があり、また、どうしても人が必要となる業務も存在します。"
+    },
+    {
+      "type": "paragraph",
+      "text": "私たちの観察によると、変更の大部分はこれらの部分には及んでいないことがわかりました。そこで、それ以外のすべてに焦点を当て、インシデント発生率を上げることなく、人的レビューの時間を最小限に抑える道筋を模索し始めました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "リスクが低いと判断した場合はそれを許可しましたが、<strong>その際も、目標指標が想定範囲から外れた際にアラートが鳴る監視システムは維持しました。</strong>その判断が下せない場合は、システムの設計を見直すきっかけとなりました。「なぜこの変更は想定以上にリスクが高いのか？」と。たいていの場合、それは設計の見直しが必要であることを意味していました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "その一例として、Claude CodeのCLI起動シーケンスが挙げられます。自動更新が有効になる前の起動時のクラッシュからの復旧にかかるコストは、後になって発生したバグからの復旧にかかるコストよりもはるかに高くなります。"
+    },
+    {
+      "type": "paragraph",
+      "text": "しかし、コンポーネントの大部分を起動パスで読み込むと、他のコードにもリスクが生じてしまいました。コードの大部分で発生するあらゆる例外が、起動時のクラッシュにつながる可能性があるからです。"
+    },
+    {
+      "type": "paragraph",
+      "text": "したがって、解決策は起動パスを再検討し、アプリケーションの起動に必要な最小限の要素に絞り込み、その後は通常通り例外処理を行うことです。私たちはこうした設計変更の一部に着手し、その結果、リスクを大幅に小さなコンポーネントに隔離することができました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "承認プロセスの自動化をさらに進める上で役立ったもう一つの要素は、ユーザーの信頼を得ることでした。Claude Approvals を有効にして、人的承認を一切必要としないプルリクエストを許可した後も、依然としてコードレビューを依頼したり、誰かがレビューするまで自身の変更をブロックしたりするユーザーがいました。そこから学んだのは、ポリシーを実現するためのツールは、パズルのほんの一部に過ぎないということです。"
+    },
+    {
+      "type": "paragraph",
+      "text": "あとは、チームがこのシステムに対する信頼を築くことでしたが、それには時間がかかりました。次の「アウターループ」のセクションでは、その信頼をどのように築いたかを説明します。"
+    },
+    {
+      "type": "paragraph",
+      "text": "11月上旬までに、当社のWeb、デスクトップ、モバイル、CLIのリポジトリ全体における変更の96％が、1人以下の人手によるレビューを経てマージされ、ポリシーの許す範囲内では、約3分の1が人手によるレビューを一切経ずにマージされました。"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "「アウター・ループ」：品質が維持されているかを確認する"
+    },
+    {
+      "type": "paragraph",
+      "text": "この一連の取り組みにおいて最も重要な問いは、品質、信頼性、そしてユーザー満足度の低下を招かないようにするにはどうすればよいか、ということです。そして、それは長期的にどのように機能するのでしょうか？"
+    },
+    {
+      "type": "paragraph",
+      "text": "そこで、以下に示すように、ループの上にさらにループを重ねて作成しました。"
+    },
+    {
+      "type": "diagram",
+      "label": "マージ後の状況によって、次に必要な変更が決まります",
+      "caption": "<b>図D</b> 外側のループ",
+      "svgs": [
+        "<svg aria-hidden=\"true\" class=\"art-diagram-wide\" focusable=\"false\" height=\"312.5\" id=\"our-prs-outer-loop\" viewBox=\"0 0 651 312.5\" width=\"651\" xmlns=\"http://www.w3.org/2000/svg\"><style>#our-prs-outer-loop text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-outer-loop .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-outer-loop .tnum{font-variant-numeric:tabular-nums}</style>\n<rect fill-opacity=\"0.5\" height=\"140\" stroke-width=\"1\" style=\"fill:var(--line-soft);stroke:var(--line)\" width=\"650\" x=\"0.5\" y=\"0.5\"></rect>\n<text class=\"mono\" font-size=\"11\" font-weight=\"500\" letter-spacing=\"0.08em\" style=\"fill:var(--ink-2)\" x=\"14.5\" y=\"23\">INNER LOOP, EVERY CHANGE</text>\n<rect height=\"88\" stroke-width=\"1\" style=\"fill:var(--bg);stroke:var(--line)\" width=\"184\" x=\"14.5\" y=\"36.5\"></rect>\n<text font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" x=\"28.5\" y=\"61.5\">A change</text>\n<text font-size=\"12.5\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"81.5\">Claude writes it, a person</text>\n<text font-size=\"12.5\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"99\">asked for it</text>\n<rect height=\"88\" stroke-width=\"1\" style=\"fill:var(--bg);stroke:var(--line)\" width=\"184\" x=\"234.5\" y=\"36.5\"></rect>\n<text font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" x=\"248.5\" y=\"61.5\">Signals and policy</text>\n<text font-size=\"12.5\" style=\"fill:var(--ink-2)\" x=\"248.5\" y=\"81.5\">Code review, security scan,</text>\n<text font-size=\"12.5\" style=\"fill:var(--ink-2)\" x=\"248.5\" y=\"99\">risk classifiers</text>\n<rect height=\"88\" stroke-width=\"1\" style=\"fill:var(--bg);stroke:var(--line)\" width=\"184\" x=\"454.5\" y=\"36.5\"></rect>\n<text font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" x=\"468.5\" y=\"61.5\">It lands</text>\n<text font-size=\"12.5\" style=\"fill:var(--ink-2)\" x=\"468.5\" y=\"81.5\">With two humans, one</text>\n<text font-size=\"12.5\" style=\"fill:var(--ink-2)\" x=\"468.5\" y=\"99\">or none</text>\n<path d=\"M198.5 80.5 L234.5 80.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--viz-muted)\"></path>\n<path d=\"M230.5 77 L234.5 80.5 L230.5 84\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--viz-muted)\"></path>\n<path d=\"M418.5 80.5 L454.5 80.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--viz-muted)\"></path>\n<path d=\"M450.5 77 L454.5 80.5 L450.5 84\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--viz-muted)\"></path>\n<text class=\"mono\" font-size=\"11\" font-weight=\"500\" letter-spacing=\"0.08em\" style=\"fill:var(--fig-focal)\" x=\"14.5\" y=\"196.5\">OUTER LOOP, EVERY DAY</text>\n<rect fill-opacity=\"0.08\" height=\"96\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--fig-focal)\" width=\"184\" x=\"14.5\" y=\"212.5\"></rect>\n<text font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" x=\"28.5\" y=\"237.5\">Update the classifiers</text>\n<text font-size=\"12.5\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"257.5\">So the next change like it</text>\n<text font-size=\"12.5\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"275\">gets the right review</text>\n<rect fill-opacity=\"0.08\" height=\"96\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--fig-focal)\" width=\"184\" x=\"234.5\" y=\"212.5\"></rect>\n<text font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" x=\"248.5\" y=\"237.5\">Check the baselines</text>\n<text font-size=\"12.5\" style=\"fill:var(--ink-2)\" x=\"248.5\" y=\"257.5\">Run the evals. A missed</text>\n<text font-size=\"12.5\" style=\"fill:var(--ink-2)\" x=\"248.5\" y=\"275\">baseline means there is</text>\n<text font-size=\"12.5\" style=\"fill:var(--ink-2)\" x=\"248.5\" y=\"292.5\">a problem to look at</text>\n<rect fill-opacity=\"0.08\" height=\"96\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--fig-focal)\" width=\"184\" x=\"454.5\" y=\"212.5\"></rect>\n<text font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" x=\"468.5\" y=\"237.5\">Look at outcomes</text>\n<text font-size=\"12.5\" style=\"fill:var(--ink-2)\" x=\"468.5\" y=\"257.5\">Incidents, bugs, reverts,</text>\n<text font-size=\"12.5\" style=\"fill:var(--ink-2)\" x=\"468.5\" y=\"275\">reliability, blocked</text>\n<text font-size=\"12.5\" style=\"fill:var(--ink-2)\" x=\"468.5\" y=\"292.5\">canaries</text>\n<path d=\"M546.5 141 L546.5 212.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<path d=\"M543 208.5 L546.5 212.5 L550 208.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<path d=\"M234.5 260.5 L198.5 260.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<path d=\"M202.5 257 L198.5 260.5 L202.5 264\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<path d=\"M454.5 260.5 L418.5 260.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<path d=\"M422.5 257 L418.5 260.5 L422.5 264\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<path d=\"M188.5 212.5 L188.5 176.5 L326.5 176.5 L326.5 141\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<path d=\"M323 145 L326.5 141 L330 145\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n</svg>",
+        "<svg aria-hidden=\"true\" class=\"art-diagram-narrow\" focusable=\"false\" height=\"688.5\" id=\"our-prs-outer-loop-mobile\" viewBox=\"0 0 323 688.5\" width=\"323\" xmlns=\"http://www.w3.org/2000/svg\"><style>#our-prs-outer-loop-mobile text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-outer-loop-mobile .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-outer-loop-mobile .tnum{font-variant-numeric:tabular-nums}</style>\n<rect fill-opacity=\"0.5\" height=\"326\" stroke-width=\"1\" style=\"fill:var(--line-soft);stroke:var(--line)\" width=\"322\" x=\"0.5\" y=\"0.5\"></rect>\n<text class=\"mono\" font-size=\"12\" font-weight=\"500\" letter-spacing=\"0.08em\" style=\"fill:var(--ink-2)\" x=\"14.5\" y=\"23\">INNER LOOP, EVERY CHANGE</text>\n<rect height=\"76\" stroke-width=\"1\" style=\"fill:var(--bg);stroke:var(--line)\" width=\"286\" x=\"14.5\" y=\"36.5\"></rect>\n<text font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" x=\"28.5\" y=\"61.5\">A change</text>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"81.5\">Claude writes it, a person</text>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"99.5\">asked for it</text>\n<rect height=\"76\" stroke-width=\"1\" style=\"fill:var(--bg);stroke:var(--line)\" width=\"286\" x=\"14.5\" y=\"136.5\"></rect>\n<text font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" x=\"28.5\" y=\"161.5\">Signals and policy</text>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"181.5\">Code review, security scan,</text>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"199.5\">risk classifiers</text>\n<rect height=\"76\" stroke-width=\"1\" style=\"fill:var(--bg);stroke:var(--line)\" width=\"286\" x=\"14.5\" y=\"236.5\"></rect>\n<text font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" x=\"28.5\" y=\"261.5\">It lands</text>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"281.5\">With two humans, one</text>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"299.5\">or none</text>\n<path d=\"M157.5 112.5 L157.5 136.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--viz-muted)\"></path>\n<path d=\"M154 132.5 L157.5 136.5 L161 132.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--viz-muted)\"></path>\n<path d=\"M157.5 212.5 L157.5 236.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--viz-muted)\"></path>\n<path d=\"M154 232.5 L157.5 236.5 L161 232.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--viz-muted)\"></path>\n<text class=\"mono\" font-size=\"12\" font-weight=\"500\" letter-spacing=\"0.08em\" style=\"fill:var(--fig-focal)\" x=\"14.5\" y=\"356\">OUTER LOOP, EVERY DAY</text>\n<rect fill-opacity=\"0.08\" height=\"94\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--fig-focal)\" width=\"286\" x=\"14.5\" y=\"372.5\"></rect>\n<text font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" x=\"28.5\" y=\"397.5\">Look at outcomes</text>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"417.5\">Incidents, bugs, reverts,</text>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"435.5\">reliability, blocked</text>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"453.5\">canaries</text>\n<rect fill-opacity=\"0.08\" height=\"94\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--fig-focal)\" width=\"286\" x=\"14.5\" y=\"490.5\"></rect>\n<text font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" x=\"28.5\" y=\"515.5\">Check the baselines</text>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"535.5\">Run the evals. A missed</text>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"553.5\">baseline means there is</text>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"571.5\">a problem to look at</text>\n<rect fill-opacity=\"0.08\" height=\"76\" stroke-width=\"1\" style=\"fill:var(--fig-focal);stroke:var(--fig-focal)\" width=\"286\" x=\"14.5\" y=\"608.5\"></rect>\n<text font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" x=\"28.5\" y=\"633.5\">Update the classifiers</text>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"653.5\">So the next change like it</text>\n<text font-size=\"13\" style=\"fill:var(--ink-2)\" x=\"28.5\" y=\"671.5\">gets the right review</text>\n<path d=\"M236.5 327 L236.5 372.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<path d=\"M233 368.5 L236.5 372.5 L240 368.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<path d=\"M157.5 466.5 L157.5 490.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<path d=\"M154 486.5 L157.5 490.5 L161 486.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<path d=\"M157.5 584.5 L157.5 608.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<path d=\"M154 604.5 L157.5 608.5 L161 604.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<path d=\"M300.5 646.5 L311.5 646.5 L311.5 174.5 L300.5 174.5\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n<path d=\"M304.5 171 L300.5 174.5 L304.5 178\" fill=\"none\" stroke-linecap=\"round\" stroke-linejoin=\"round\" stroke-width=\"1\" style=\"stroke:var(--fig-focal)\"></path>\n</svg>"
+      ],
+      "description": "Diagram of two loops. The inner loop, for every change: a change, which Claude writes and a person asked for, goes to signals and policy (code review, security scan, risk classifiers), and then it lands, with two humans, one or none. From there an arrow leads down to the outer loop, run every day: look at outcomes (incidents, bugs, reverts, reliability, blocked canaries), then check the baselines (run the evals; a missed baseline means there is a problem to look at), then update the classifiers, so the next change like it gets the right review. An arrow leads from updating the classifiers back up into signals and policy."
+    },
+    {
+      "type": "paragraph",
+      "text": "私たちは毎日、信頼性、インシデント、バグ、リバートなど、先ほど挙げたあらゆる結果といった、重要なデータを分析しています。そのデータをもとに、追加の人手による監視なしに安全にマージできる変更とそうでない変更を判断する分類モデルを構築し、そのモデルを継続的に改良しています。"
+    },
+    {
+      "type": "paragraph",
+      "text": "問題が発生したかどうかを判断するための評価の基準を設定しています。問題が見つかった場合は、その問題を調査し、分類器を更新します。"
+    },
+    {
+      "type": "diagram",
+      "label": "変更1,000件あたりのロールバック数は、6月の4.9から10月には1.6へと減少した",
+      "caption": "<b>図 E</b>：Web、デスクトップ、モバイル、CLI のリポジトリをまとめて表示。フィックスフォワードはリバートとしてカウントされません。",
+      "svgs": [
+        "<svg aria-hidden=\"true\" class=\"art-diagram-wide\" focusable=\"false\" height=\"248\" id=\"our-prs-reverts\" viewBox=\"0 0 651 248\" width=\"651\" xmlns=\"http://www.w3.org/2000/svg\"><style>#our-prs-reverts text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-reverts .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-reverts .tnum{font-variant-numeric:tabular-nums}</style>\n<rect height=\"170\" style=\"fill:var(--viz-b9)\" width=\"76\" x=\"27.1\" y=\"30\"></rect>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--ink-2)\" text-anchor=\"middle\" x=\"65.1\" y=\"22\">4.9</text>\n<text font-size=\"13\" font-weight=\"500\" style=\"fill:var(--ink)\" text-anchor=\"middle\" x=\"65.1\" y=\"222\">Jun</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"65.1\" y=\"241\">13,362 merged</text>\n<rect height=\"124.9\" style=\"fill:var(--viz-b9)\" width=\"76\" x=\"157.3\" y=\"75.1\"></rect>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--ink-2)\" text-anchor=\"middle\" x=\"195.3\" y=\"67.1\">3.6</text>\n<text font-size=\"13\" font-weight=\"500\" style=\"fill:var(--ink)\" text-anchor=\"middle\" x=\"195.3\" y=\"222\">Jul</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"195.3\" y=\"241\">13,098 merged</text>\n<rect height=\"86.7\" style=\"fill:var(--viz-b9)\" width=\"76\" x=\"287.5\" y=\"113.3\"></rect>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--ink-2)\" text-anchor=\"middle\" x=\"325.5\" y=\"105.3\">2.5</text>\n<text font-size=\"13\" font-weight=\"500\" style=\"fill:var(--ink)\" text-anchor=\"middle\" x=\"325.5\" y=\"222\">Aug</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"325.5\" y=\"241\">30,527 merged</text>\n<rect height=\"55.5\" style=\"fill:var(--viz-b9)\" width=\"76\" x=\"417.7\" y=\"144.5\"></rect>\n<text class=\"tnum\" font-size=\"13\" style=\"fill:var(--ink-2)\" text-anchor=\"middle\" x=\"455.7\" y=\"136.5\">1.6</text>\n<text font-size=\"13\" font-weight=\"500\" style=\"fill:var(--ink)\" text-anchor=\"middle\" x=\"455.7\" y=\"222\">Sep</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"455.7\" y=\"241\">58,235 merged</text>\n<rect height=\"55.5\" style=\"fill:var(--fig-focal)\" width=\"76\" x=\"547.9\" y=\"144.5\"></rect>\n<text class=\"tnum\" font-size=\"13\" font-weight=\"500\" style=\"fill:var(--ink)\" text-anchor=\"middle\" x=\"585.9\" y=\"136.5\">1.6</text>\n<text font-size=\"13\" font-weight=\"500\" style=\"fill:var(--ink)\" text-anchor=\"middle\" x=\"585.9\" y=\"222\">Oct</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"585.9\" y=\"241\">100,788 merged</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"0\" x2=\"651\" y1=\"200.5\" y2=\"200.5\"></line>\n</svg>",
+        "<svg aria-hidden=\"true\" class=\"art-diagram-narrow\" focusable=\"false\" height=\"232\" id=\"our-prs-reverts-mobile\" viewBox=\"0 0 323 232\" width=\"323\" xmlns=\"http://www.w3.org/2000/svg\"><style>#our-prs-reverts-mobile text{font-family:'Anthropic Sans','Anthropic Sans Fallback','Anthropic Sans Fallback Roboto',system-ui,sans-serif}#our-prs-reverts-mobile .mono{font-family:'Anthropic Mono','Anthropic Mono Fallback',ui-monospace,'SF Mono',Menlo,monospace}#our-prs-reverts-mobile .tnum{font-variant-numeric:tabular-nums}</style>\n<rect height=\"140\" style=\"fill:var(--viz-b9)\" width=\"40\" x=\"12.3\" y=\"30\"></rect>\n<text class=\"tnum\" font-size=\"14\" style=\"fill:var(--ink-2)\" text-anchor=\"middle\" x=\"32.3\" y=\"22\">4.9</text>\n<text font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" text-anchor=\"middle\" x=\"32.3\" y=\"192\">Jun</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"32.3\" y=\"210\">13,362</text>\n<text font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"32.3\" y=\"226\">merged</text>\n<rect height=\"102.9\" style=\"fill:var(--viz-b9)\" width=\"40\" x=\"76.9\" y=\"67.1\"></rect>\n<text class=\"tnum\" font-size=\"14\" style=\"fill:var(--ink-2)\" text-anchor=\"middle\" x=\"96.9\" y=\"59.1\">3.6</text>\n<text font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" text-anchor=\"middle\" x=\"96.9\" y=\"192\">Jul</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"96.9\" y=\"210\">13,098</text>\n<text font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"96.9\" y=\"226\">merged</text>\n<rect height=\"71.4\" style=\"fill:var(--viz-b9)\" width=\"40\" x=\"141.5\" y=\"98.6\"></rect>\n<text class=\"tnum\" font-size=\"14\" style=\"fill:var(--ink-2)\" text-anchor=\"middle\" x=\"161.5\" y=\"90.6\">2.5</text>\n<text font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" text-anchor=\"middle\" x=\"161.5\" y=\"192\">Aug</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"161.5\" y=\"210\">30,527</text>\n<text font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"161.5\" y=\"226\">merged</text>\n<rect height=\"45.7\" style=\"fill:var(--viz-b9)\" width=\"40\" x=\"206.1\" y=\"124.3\"></rect>\n<text class=\"tnum\" font-size=\"14\" style=\"fill:var(--ink-2)\" text-anchor=\"middle\" x=\"226.1\" y=\"116.3\">1.6</text>\n<text font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" text-anchor=\"middle\" x=\"226.1\" y=\"192\">Sep</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"226.1\" y=\"210\">58,235</text>\n<text font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"226.1\" y=\"226\">merged</text>\n<rect height=\"45.7\" style=\"fill:var(--fig-focal)\" width=\"40\" x=\"270.7\" y=\"124.3\"></rect>\n<text class=\"tnum\" font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" text-anchor=\"middle\" x=\"290.7\" y=\"116.3\">1.6</text>\n<text font-size=\"14\" font-weight=\"500\" style=\"fill:var(--ink)\" text-anchor=\"middle\" x=\"290.7\" y=\"192\">Oct</text>\n<text class=\"tnum\" font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"290.7\" y=\"210\">100,788</text>\n<text font-size=\"12\" style=\"fill:var(--viz-muted)\" text-anchor=\"middle\" x=\"290.7\" y=\"226\">merged</text>\n<line stroke-width=\"1\" style=\"stroke:var(--line)\" x1=\"0\" x2=\"323\" y1=\"170.5\" y2=\"170.5\"></line>\n</svg>"
+      ],
+      "description": "Bar chart of merged reverts per 1,000 merged changes by month in 2026: June 4.9 with 13,362 changes merged, July 3.6 with 13,098, August 2.5 with 30,527, September 1.6 with 58,235, and October 1.6 with 100,788."
+    },
+    {
+      "type": "paragraph",
+      "text": "<strong>6月から10月にかけて、変更を元に戻す割合は約3分の2に減少した一方で、反映された変更の数は7倍以上になりました。</strong>"
+    },
+    {
+      "type": "paragraph",
+      "text": "過去3か月間で、ClaudeチャットAPIの可用性は99.76%から99.988%に、Claude Code APIは99.82%から99.985%に向上しました。 多くのチームによる多大な努力が注がれましたが、重要な点は、さらなる変更の導入が、その作業の妨げにならなかったということです。"
+    },
+    {
+      "type": "paragraph",
+      "text": "このアウターループのおかげで、社内のパイプラインを最適化している間も、品質やユーザー体験に関する不変条件を維持することができました。また、これが社内のユーザーとの信頼関係を築くことにもつながりました。"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "各チームに独自のポリシーを作成させる"
+    },
+    {
+      "type": "paragraph",
+      "text": "当初、私たちはWeb、デスクトップ、モバイル、CLIのリポジトリをすべて網羅する単一のポリシーと単一の分類器セットから始めました。しかしその後、特にCLIやデスクトップアプリ、APIやバックエンドサービスなど、製品が異なる場合、横断的なリスク分類は機能しないことが判明しました。その分類は、厳しすぎるか、あるいは緩すぎるかのどちらかになってしまうのです。"
+    },
+    {
+      "type": "paragraph",
+      "text": "そこで、これを変更しました。現在では、コードの大部分を網羅するデフォルトのポリシーが設けられています。各プロジェクトやチームは、リリースする内容やその方法に応じて、これらのリスク分類の一部を上書きしています。また、中央のポリシーは引き続き適用されているため、ポリシーや分類基準の変更が、すべてのプロジェクトで同じプロセスに従うことを確実にすることができます。"
+    },
+    {
+      "type": "paragraph",
+      "text": "フォルダごと、製品ごと、あるいは組織全体ごとにポリシーを迅速に定義できるシステムがあったことは、非常に大きな助けとなりました。これにより、各チームは自チームのシステムについて独自の知見を築き、独自のポリシーを決定することが可能になりました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "これまでに、次のような用途向けにカスタム分類器を構築する人々を見てきました："
+    },
+    {
+      "type": "list",
+      "ordered": false,
+      "items": [
+        {
+          "text": "<strong>リスク。</strong>もしこの変更が間違っていた場合、どれほど深刻な事態になるのでしょうか？",
+          "children": []
+        },
+        {
+          "text": "<strong>アーキテクチャ。</strong>このシステム、あるいはその一部が維持すべき不変条件とは何でしょうか？",
+          "children": []
+        },
+        {
+          "text": "<strong>意思決定。</strong>このPRにおいて、人間の判断を必要とする決定が行われているのでしょうか？",
+          "children": []
+        },
+        {
+          "text": "<strong>緊急時対応。</strong>これは現在進行中のインシデント対応の一環として行われているPR活動なのでしょうか？もしそうであれば、着陸前に適用される規則の一部を緩和することができます。",
+          "children": []
+        }
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "また、これによりフェデレーションも可能になります。Claude Approvalsはネストされたポリシーファイルに対応しているため、全員が従わなければならない単一のポリシーは存在しませんが、既存のデフォルトのトップレベルポリシーは存在します。"
+    },
+    {
+      "type": "paragraph",
+      "text": "当社のセキュリティチームは、この手法を応用した方法を採用しており、承認ポリシーを設定することで、多数の脆弱性修正を迅速に適用できるようにしています。"
+    },
+    {
+      "type": "paragraph",
+      "text": "これは非常に役立ちます。なぜなら、修正内容を迅速に確認してマージする方法がなければ、修正が山積みになり、エンジニアリングチームがその処理に手こずってしまう可能性があるからです。"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "承認からマージまで"
+    },
+    {
+      "type": "paragraph",
+      "text": "もちろん、PRが承認されたからといって、プロセスが終わったわけではありません。次のステップは、承認からマージへと進めることです。"
+    },
+    {
+      "type": "paragraph",
+      "text": "そこで、私たちは「<a href=\"https://code.claude.com/docs/en/pr-steward\">PR Steward</a>」と呼ばれるツールを開発しました。現在はベータ版です。このツールの役割は、人が手動で管理しなくても、プルリクエストをマージできる状態にすることです。"
+    },
+    {
+      "type": "paragraph",
+      "text": "マージの競合が発生した場合は、その処理を代行してくれます。テストが失敗した場合は、その対応も代行してくれます。このツールは、自ら何かを承認したりマージしたりしないよう設計されています。"
+    },
+    {
+      "type": "paragraph",
+      "text": "また、main ブランチを中心に調整も行います。もし変更によって main ブランチに不具合が生じた場合、各ブランチがそれぞれ修正方法を模索するのではなく、main ブランチが修正されるまで待機し、その後、残りのブランチを更新します。"
+    },
+    {
+      "type": "paragraph",
+      "text": "そして、ランドイングは物語の半分に過ぎません。メイン環境を健全な状態に保ちつつ、週に数万件もの変更を本番環境に展開していくためには、ランドイングとリリースフローの最適化も迫られました。これだけでも大きな話題ですが、その具体的な取り組みについては、今後の記事でご紹介したいと思います。"
+    },
+    {
+      "type": "heading",
+      "level": 1,
+      "text": "「開発者の体験」を実証的な問題として捉える"
+    },
+    {
+      "type": "paragraph",
+      "text": "人々は、変更が適切に反映されることをシステムに信頼しており、実際にコードレビューを行う必要がある場合にのみ関与します。例えば、「これは解決すべき正しい問題か？」「このアプローチは適切か？」「制約やトレードオフは何か？」といった問いが挙げられます。"
+    },
+    {
+      "type": "paragraph",
+      "text": "彼らは、コードレビューを依頼したり、レビューの実施を説得したり、修正が完了するまで見守ったり、テストが「グリーン」になるのを待ち続けてからマージしたりする必要はありません。こうしたプロセスの多くは、安全であり、かつ妥当なタイミングで、自動的に管理されるようになりました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "ウェブ版のclaude.aiでは、次のように表示されます："
+    },
+    {
+      "type": "table",
+      "has_header": true,
+      "rows": [
+        [
+          "中央値の時間",
+          "約3ヶ月前",
+          "11月上旬"
+        ],
+        [
+          "承認待ち",
+          "5時間",
+          "2時間"
+        ],
+        [
+          "開発から量産へ",
+          "11時間",
+          "4時間"
+        ],
+        [
+          "本番環境への初回デプロイ",
+          "21時間",
+          "8時間"
+        ]
+      ]
+    },
+    {
+      "type": "paragraph",
+      "text": "「承認」はその一部に過ぎません。継続的デプロイや、より迅速で信頼性の高いレビューもその一環です。"
+    },
+    {
+      "type": "paragraph",
+      "text": "これらの成果は、開発者の体験に対して実証的なアプローチを採用したことも一因となっています。私たちは、この問題を「成果」という観点と「数値」という観点の両面から検討しました。"
+    },
+    {
+      "type": "paragraph",
+      "text": "私たちは、システムの一つの構成要素にすべてを任せることも、単に「うまく動く」ことを期待することもありません。評価テストを通じて各構成要素を検証し、過去のデータに基づいて微調整を行うことで、それらに対する信頼を築いてきました。そして、システム全体が正しい方向に進んでいることを確認できるよう、すべての構成要素に何らかの保護措置を講じています。"
+    }
+  ]
+}
